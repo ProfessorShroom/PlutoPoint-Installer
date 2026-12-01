@@ -2,6 +2,21 @@
 
 Release notes for beta versions. Full releases are in [CHANGELOG.md](CHANGELOG.md).
 
+## 9.1.0.0b1
+
+### Changed
+- The next app now downloads while the current one is installing.
+- winget now gets ready as soon as the installer opens, instead of when the first app needs it.
+- Apps installed with winget are now checked with a quick file and registry check, and only fall back to asking winget if that doesn't find them.
+- Checking whether NanaZip is installed no longer starts PowerShell.
+- The list of installed programs is now read once and reused until something is installed or removed.
+- The window now opens without waiting for the CPU and GPU check, and the CPU and GPU are checked at the same time.
+- Startup is faster because the installer is now built with ReadyToRun.
+- The public IP address is now requested from all services at once, and the shop list loads at the same time.
+- Shop and password hashes are now checked in parallel, and the password list loads in the background when the shop isn't recognised.
+- Only IPv4 addresses are now used to recognise the shop.
+- The install log now keeps its file open and adds new lines to the window in batches, so it no longer slows down as the log grows.
+
 ## 9.0.0.0b2 - The .NET 10 Update
 
 ### Changed

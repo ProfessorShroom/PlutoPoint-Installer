@@ -15,8 +15,26 @@ namespace PlutoPoint_Installer.Services
             File.Exists(@"C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE")
             || File.Exists(@"C:\Program Files (x86)\Microsoft Office\root\Office16\WINWORD.EXE");
 
-        public static bool IsListed(Func<string, bool> matches)
+        private readonly record struct UninstallEntry(RegistryHive Hive, string KeyName, string DisplayName);
+
+        private static readonly object SnapshotLock = new object();
+        private static List<UninstallEntry>? _snapshot;
+
+        public static void Invalidate()
         {
+            lock (SnapshotLock)
+                _snapshot = null;
+        }
+
+        private static List<UninstallEntry> Snapshot()
+        {
+            lock (SnapshotLock)
+                return _snapshot ??= ReadUninstallEntries();
+        }
+
+        private static List<UninstallEntry> ReadUninstallEntries()
+        {
+            var entries = new List<UninstallEntry>();
             var locations = new[]
             {
                 (RegistryHive.LocalMachine, RegistryView.Registry64),
@@ -33,26 +51,33 @@ namespace PlutoPoint_Installer.Services
                         continue;
                     foreach (string keyName in uninstall.GetSubKeyNames())
                     {
-                        using RegistryKey? entry = uninstall.OpenSubKey(keyName);
-                        if (entry?.GetValue("DisplayName") is string name && matches(name))
-                            return true;
+                        try
+                        {
+                            using RegistryKey? entry = uninstall.OpenSubKey(keyName);
+                            if (entry?.GetValue("DisplayName") is string name)
+                                entries.Add(new UninstallEntry(hive, keyName, name));
+                        }
+                        catch
+                        {
+                        }
                     }
                 }
                 catch
                 {
                 }
             }
-            return false;
+            return entries;
         }
+
+        public static bool IsListed(Func<string, bool> matches) => Snapshot().Any(e => matches(e.DisplayName));
 
         public static bool IsNanaZipInstalled()
         {
-            string output = ProcessRunner.CaptureAsync("powershell", "-NoProfile -NonInteractive -Command \"Get-AppxPackage -Name '*NanaZip*' | Select-Object -ExpandProperty Name\"", TimeSpan.FromSeconds(30)).GetAwaiter().GetResult().Output;
-            if (output.Contains("NanaZip", StringComparison.OrdinalIgnoreCase))
-                return true;
             try
             {
-                return Directory.GetFiles(@"C:\Program Files\WindowsApps", "NanaZip.Modern.FileManager.exe", SearchOption.AllDirectories).Length > 0;
+                using RegistryKey? packages = Registry.CurrentUser.OpenSubKey(
+                    @"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages");
+                return packages != null && packages.GetSubKeyNames().Any(n => n.Contains("NanaZip", StringComparison.OrdinalIgnoreCase));
             }
             catch
             {
@@ -63,25 +88,13 @@ namespace PlutoPoint_Installer.Services
         public static List<(string Name, string ProductCode)> FindLibreOfficeProducts()
         {
             var found = new List<(string Name, string ProductCode)>();
-            foreach (RegistryView view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+            foreach (UninstallEntry entry in Snapshot())
             {
-                using (RegistryKey baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view))
-                using (RegistryKey? uninstall = baseKey.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"))
-                {
-                    if (uninstall == null) continue;
-                    foreach (string keyName in uninstall.GetSubKeyNames())
-                    {
-                        if (!keyName.StartsWith("{")) continue;
-                        using (RegistryKey? app = uninstall.OpenSubKey(keyName))
-                        {
-                            string? name = app?.GetValue("DisplayName") as string;
-                            if (name != null
-                                && name.StartsWith("LibreOffice", StringComparison.OrdinalIgnoreCase)
-                                && !found.Any(f => f.ProductCode == keyName))
-                                found.Add((name, keyName));
-                        }
-                    }
-                }
+                if (entry.Hive == RegistryHive.LocalMachine
+                    && entry.KeyName.StartsWith("{")
+                    && entry.DisplayName.StartsWith("LibreOffice", StringComparison.OrdinalIgnoreCase)
+                    && !found.Any(f => f.ProductCode == entry.KeyName))
+                    found.Add((entry.DisplayName, entry.KeyName));
             }
             return found.OrderBy(f => f.Name.Contains("Pack", StringComparison.OrdinalIgnoreCase) ? 0 : 1).ToList();
         }

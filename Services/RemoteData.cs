@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Net;
+using System.Net.Sockets;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -30,26 +31,35 @@ namespace PlutoPoint_Installer.Services
 
         public static async Task<Shop> DetectShopAsync(Action<string> log)
         {
-            string? ip = await GetPublicIpAsync();
+            Task<string?> ipTask = GetPublicIpAsync();
+            Task<LocationHashes?> hashesTask = LoadAsync<LocationHashes>("IPsV2.json", "hashes", log);
+            await Task.WhenAll(ipTask, hashesTask);
+            string? ip = ipTask.Result;
             if (ip == null)
             {
                 log("⚠️ Couldn't get this computer's public IP address.");
                 return Shop.Unknown;
             }
-            LocationHashes? hashes = await LoadAsync<LocationHashes>("IPsV2.json", "hashes", log);
+            LocationHashes? hashes = hashesTask.Result;
             return hashes == null ? Shop.Unknown : await Task.Run(() => MatchShop(ip, hashes));
         }
 
         public static Shop MatchShop(string ip, LocationHashes hashes)
         {
-            if (SecretHasher.Verify(ip, hashes.romsey)) return Shop.Romsey;
-            if (SecretHasher.Verify(ip, hashes.chandlersFord)) return Shop.ChandlersFord;
-            if (SecretHasher.Verify(ip, hashes.highcliffe)) return Shop.Highcliffe;
-            return Shop.Unknown;
+            var candidates = new[]
+            {
+                (Shop: Shop.Romsey, Hash: hashes.romsey),
+                (Shop: Shop.ChandlersFord, Hash: hashes.chandlersFord),
+                (Shop: Shop.Highcliffe, Hash: hashes.highcliffe)
+            };
+            var matched = new bool[candidates.Length];
+            Parallel.For(0, candidates.Length, i => matched[i] = SecretHasher.Verify(ip, candidates[i].Hash));
+            int index = Array.IndexOf(matched, true);
+            return index < 0 ? Shop.Unknown : candidates[index].Shop;
         }
 
         public static Task<bool> IsPasswordAllowedAsync(string password, PasswordHashes hashes) =>
-            Task.Run(() => hashes.allowedHashes.Any(hash => SecretHasher.Verify(password, hash)));
+            Task.Run(() => hashes.allowedHashes.AsParallel().Any(hash => SecretHasher.Verify(password, hash)));
 
         private static async Task<T?> LoadAsync<T>(string file, string what, Action<string> log) where T : class
         {
@@ -68,20 +78,33 @@ namespace PlutoPoint_Installer.Services
 
         private static async Task<string?> GetPublicIpAsync()
         {
-            foreach (string service in IpServices)
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            var pending = IpServices.Select(service => FetchIpAsync(service, timeout.Token)).ToList();
+            while (pending.Count > 0)
             {
-                try
+                Task<string?> done = await Task.WhenAny(pending);
+                pending.Remove(done);
+                string? ip = await done;
+                if (ip != null)
                 {
-                    using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-                    string ip = (await Downloader.Http.GetStringAsync(service, timeout.Token)).Trim();
-                    if (IPAddress.TryParse(ip, out _))
-                        return ip;
-                }
-                catch
-                {
+                    timeout.Cancel();
+                    return ip;
                 }
             }
             return null;
+        }
+
+        private static async Task<string?> FetchIpAsync(string service, CancellationToken token)
+        {
+            try
+            {
+                string ip = (await Downloader.Http.GetStringAsync(service, token)).Trim();
+                return IPAddress.TryParse(ip, out IPAddress? address) && address.AddressFamily == AddressFamily.InterNetwork ? ip : null;
+            }
+            catch
+            {
+                return null;
+            }
         }
     }
 }

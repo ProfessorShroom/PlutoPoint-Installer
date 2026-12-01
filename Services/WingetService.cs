@@ -9,29 +9,30 @@ namespace PlutoPoint_Installer.Services
     public sealed class WingetService
     {
         private readonly Action<string> _log;
-        private bool? _available;
+        private Task<bool>? _availability;
 
         public WingetService(Action<string> log) => _log = log;
 
-        public async Task<bool> IsAvailableAsync()
-        {
-            if (_available.HasValue)
-                return _available.Value;
+        public bool? Available => _availability is { IsCompletedSuccessfully: true } task ? task.Result : null;
 
-            var version = await ProcessRunner.CaptureAsync("winget", "--version", TimeSpan.FromSeconds(5));
-            _available = version.ExitCode == 0;
-            if (_available == true)
+        public Task<bool> IsAvailableAsync() => _availability ??= CheckAvailableAsync();
+
+        private async Task<bool> CheckAvailableAsync()
+        {
+            var version = await ProcessRunner.CaptureAsync("winget", "--version", TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+            bool available = version.ExitCode == 0;
+            if (available)
             {
-                var warmup = await ProcessRunner.CaptureAsync("winget", "list --accept-source-agreements --accept-package-agreements", TimeSpan.FromSeconds(60));
+                var warmup = await ProcessRunner.CaptureAsync("winget", "list --accept-source-agreements --accept-package-agreements", TimeSpan.FromSeconds(60)).ConfigureAwait(false);
                 if (warmup.ExitCode == null)
                 {
                     _log("⚠️ winget did not finish accepting source agreements (first-run initialisation), using direct downloads for everything.");
-                    _available = false;
+                    return false;
                 }
             }
-            if (_available != true)
+            if (!available)
                 _log("⚠️ winget is not available on this machine (or not accessible from this context); using direct downloads for everything.");
-            return _available.Value;
+            return available;
         }
 
         public async Task<bool> IsInstalledAsync(string packageId)
@@ -40,7 +41,7 @@ namespace PlutoPoint_Installer.Services
             return result.ExitCode != null && result.Output.Contains(packageId, StringComparison.OrdinalIgnoreCase);
         }
 
-        public async Task<bool> TryInstallAsync(string packageId, string label, CancellationToken kill)
+        public async Task<bool> TryInstallAsync(string packageId, string label, Func<bool>? isInstalled, CancellationToken kill)
         {
             if (!await IsAvailableAsync())
                 return false;
@@ -54,7 +55,7 @@ namespace PlutoPoint_Installer.Services
                 _log($"⚠️ winget install of {label} timed out after 3 minutes and was terminated, falling back to direct download.");
                 return false;
             }
-            bool confirmed = await IsInstalledAsync(packageId);
+            bool confirmed = (isInstalled != null && await Task.Run(isInstalled)) || await IsInstalledAsync(packageId);
             _log(confirmed
                 ? $"✅ {label} installed via winget."
                 : $"⚠️ winget install of {label} could not be verified, falling back to direct download.");

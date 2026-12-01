@@ -32,6 +32,9 @@ namespace PlutoPoint_Installer.Views
             public TimeSpan Timeout { get; init; } = TimeSpan.FromMinutes(10);
         }
 
+        private readonly Dictionary<AppDefinition, Task<bool?>> _downloads = new Dictionary<AppDefinition, Task<bool?>>();
+        private readonly HashSet<AppDefinition> _startedApps = new HashSet<AppDefinition>();
+
         private List<AppDefinition> BuildAppList(string appsDir)
         {
             string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -113,7 +116,7 @@ namespace PlutoPoint_Installer.Views
                     Name = "LibreOffice",
                     Check = LibreOfficeCheck,
                     InstallerFileName = "libreOffice.msi",
-                    Download = path => _vendorDownloads.LibreOfficeAsync(path, libreOfficeFallbackURL, _stop.Token),
+                    Download = path => _vendorDownloads.LibreOfficeAsync(path, libreOfficeFallbackURL, _downloadStop.Token),
                     WingetId = "TheDocumentFoundation.LibreOffice",
                     Arguments = "/norestart",
                     SkipReason = () => Office2024Check.IsChecked == true
@@ -128,7 +131,7 @@ namespace PlutoPoint_Installer.Views
                     Name = "AMD Chipset Drivers",
                     Check = AmdChipsetCheck,
                     InstallerFileName = "amdChipset.exe",
-                    Download = path => _vendorDownloads.AmdChipsetAsync(path, urls, _stop.Token),
+                    Download = path => _vendorDownloads.AmdChipsetAsync(path, urls, _downloadStop.Token),
                     IsInstalled = InstalledApps.IsAmdChipsetInstalled,
                     Arguments = "/S",
                     Elevate = true,
@@ -140,7 +143,7 @@ namespace PlutoPoint_Installer.Views
                     Name = "AMD Software: Adrenalin Edition",
                     Check = AmdAdrenalinCheck,
                     InstallerFileName = "amdAdrenalin.exe",
-                    Download = path => _vendorDownloads.AmdAdrenalinAsync(path, _stop.Token),
+                    Download = path => _vendorDownloads.AmdAdrenalinAsync(path, _downloadStop.Token),
                     IsInstalled = InstalledApps.IsAmdAdrenalinInstalled,
                     Timeout = TimeSpan.FromMinutes(20),
                     Arguments = "-install",
@@ -153,7 +156,7 @@ namespace PlutoPoint_Installer.Views
                     Name = "Nvidia App",
                     Check = NvidiaAppCheck,
                     InstallerFileName = "nvidiaApp.exe",
-                    Download = path => _vendorDownloads.NvidiaAppAsync(path, urls, _stop.Token),
+                    Download = path => _vendorDownloads.NvidiaAppAsync(path, urls, _downloadStop.Token),
                     IsInstalled = InstalledApps.IsNvidiaAppInstalled,
                     Arguments = "/s",
                     Elevate = true,
@@ -253,16 +256,7 @@ namespace PlutoPoint_Installer.Views
             _stop.Token.ThrowIfCancellationRequested();
 
             string installerPath = Path.Combine(appsDir, app.InstallerFileName);
-            bool? downloaded;
-            if (app.Download != null)
-            {
-                downloaded = await app.Download(installerPath);
-            }
-            else
-            {
-                AppendLine($"🔄 Downloading {app.Name}...");
-                downloaded = await _downloader.DownloadWithRetryAsync(app.Url!(), installerPath, app.Name, _stop.Token);
-            }
+            bool? downloaded = await GetDownloadAsync(app, appsDir);
             StepProgress();
 
             if (downloaded != true)
@@ -289,12 +283,66 @@ namespace PlutoPoint_Installer.Views
             StepProgress();
         }
 
+        private Task<bool?> GetDownloadAsync(AppDefinition app, string appsDir)
+        {
+            if (!_downloads.TryGetValue(app, out Task<bool?>? download))
+                _downloads[app] = download = DownloadAppAsync(app, appsDir);
+            return download;
+        }
+
+        private async Task<bool?> DownloadAppAsync(AppDefinition app, string appsDir)
+        {
+            string installerPath = Path.Combine(appsDir, app.InstallerFileName);
+            if (app.Download != null)
+                return await app.Download(installerPath);
+            AppendLine($"🔄 Downloading {app.Name}...");
+            return await _downloader.DownloadWithRetryAsync(app.Url!(), installerPath, app.Name, _downloadStop.Token);
+        }
+
+        private async Task PrefetchNextAsync(List<AppDefinition> apps, int from, string appsDir)
+        {
+            try
+            {
+                for (int i = from; i < apps.Count; i++)
+                {
+                    AppDefinition next = apps[i];
+                    if (_startedApps.Contains(next))
+                        continue;
+                    if (_downloads.ContainsKey(next))
+                        return;
+                    if (next.SkipReason?.Invoke() != null || (next.WingetId != null && _winget.Available != false))
+                        continue;
+                    if (await CheckInstalledAsync(next) == true)
+                        continue;
+                    if (_downloadStop.IsCancellationRequested || _startedApps.Contains(next) || _downloads.ContainsKey(next))
+                        return;
+                    _ = GetDownloadAsync(next, appsDir);
+                    return;
+                }
+            }
+            catch
+            {
+            }
+        }
+
+        private async Task FinishDownloadsAsync()
+        {
+            _downloadStop.Cancel();
+            try
+            {
+                await Task.WhenAll(_downloads.Values);
+            }
+            catch
+            {
+            }
+        }
+
         private async Task<bool> TryWingetAsync(AppDefinition app)
         {
             SetInstallerActive(true);
             try
             {
-                return await _winget.TryInstallAsync(app.WingetId!, app.Name, _kill.Token);
+                return await _winget.TryInstallAsync(app.WingetId!, app.Name, app.IsInstalled, _kill.Token);
             }
             finally
             {
@@ -310,6 +358,7 @@ namespace PlutoPoint_Installer.Views
             for (int i = 0; i < 5 && installed == false && result.Succeeded; i++)
             {
                 await Task.Delay(2000);
+                InstalledApps.Invalidate();
                 installed = await CheckInstalledAsync(app);
             }
             return installed;
@@ -360,7 +409,7 @@ namespace PlutoPoint_Installer.Views
         private async Task<bool?> DownloadOfficeAsync(string installerPath, string configPath)
         {
             AppendLine("🔄 Downloading Microsoft Office 2024...");
-            if (!await _downloader.DownloadWithRetryAsync(office2024URL, installerPath, "Microsoft Office 2024", _stop.Token))
+            if (!await _downloader.DownloadWithRetryAsync(office2024URL, installerPath, "Microsoft Office 2024", _downloadStop.Token))
                 return false;
             await File.WriteAllTextAsync(configPath, Office2024Config);
             return true;

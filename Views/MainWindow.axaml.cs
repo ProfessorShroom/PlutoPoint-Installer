@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
@@ -30,7 +31,13 @@ namespace PlutoPoint_Installer.Views
         private DownloadUrls urls = null!;
         private readonly Task _initialiseUrlsTask;
         private readonly Task _checkShopTask;
-        private string? _logFilePath;
+        private readonly Task _hardwareTask;
+        private Task<PasswordHashes?>? _passwordHashesTask;
+        private readonly object _logLock = new object();
+        private readonly StringBuilder _pendingLog = new StringBuilder();
+        private bool _logFlushQueued;
+        private StreamWriter? _logWriter;
+        private bool _logFileFailed;
         private readonly PlutoPoint_Installer.UI.ThemeManager _themeManager = new PlutoPoint_Installer.UI.ThemeManager();
         private readonly Downloader _downloader;
         private readonly VendorDownloads _vendorDownloads;
@@ -92,10 +99,11 @@ namespace PlutoPoint_Installer.Views
             // Background tasks only
             _initialiseUrlsTask = InitialiseUrlsAsync();
             _checkShopTask = CheckShopAsync();
+            _ = _winget.IsAvailableAsync();
             // Info checks
             PrintVersion();
             CheckWindowsVersion();
-            CheckHardware();
+            _hardwareTask = CheckHardwareAsync();
         }
 
         protected override void OnOpened(EventArgs e)
@@ -184,48 +192,52 @@ namespace PlutoPoint_Installer.Views
                 HslColor.ToRgb(hue, Math.Clamp(hsl.S * 0.81, 0, 1), Math.Clamp(lightness, 0, 1)));
         }
 
-        private void EnsureLogFile()
+        private void WriteLogFile(string text)
         {
-            if (_logFilePath != null)
+            if (_logFileFailed)
                 return;
             try
             {
-                string logDir = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "ComputerRepairCentre", "Logs");
-                Directory.CreateDirectory(logDir);
-                _logFilePath = Path.Combine(logDir, $"install-log-{DateTime.Now:yyyyMMdd-HHmmss}.txt");
+                if (_logWriter == null)
+                {
+                    string logDir = Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                        "ComputerRepairCentre", "Logs");
+                    Directory.CreateDirectory(logDir);
+                    _logWriter = new StreamWriter(Path.Combine(logDir, $"install-log-{DateTime.Now:yyyyMMdd-HHmmss}.txt"), append: true) { AutoFlush = true };
+                }
+                _logWriter.WriteLine($"[{DateTime.Now:HH:mm:ss}] {text}");
             }
             catch
             {
-                _logFilePath = string.Empty;
+                _logFileFailed = _logWriter == null;
             }
         }
 
         private void AppendLine(string text)
         {
-            void Write()
+            lock (_logLock)
             {
-                InstallerTextBox.Text += text + Environment.NewLine;
-                LogScrollViewer.ScrollToEnd();
+                WriteLogFile(text);
+                _pendingLog.Append(text).Append(Environment.NewLine);
+                if (_logFlushQueued)
+                    return;
+                _logFlushQueued = true;
             }
+            Dispatcher.UIThread.Post(FlushLog);
+        }
 
-            if (Dispatcher.UIThread.CheckAccess())
-                Write();
-            else
-                Dispatcher.UIThread.Post(Write);
-
-            EnsureLogFile();
-            if (!string.IsNullOrEmpty(_logFilePath))
+        private void FlushLog()
+        {
+            string batch;
+            lock (_logLock)
             {
-                try
-                {
-                    File.AppendAllText(_logFilePath, $"[{DateTime.Now:HH:mm:ss}] {text}{Environment.NewLine}");
-                }
-                catch
-                {
-                }
+                batch = _pendingLog.ToString();
+                _pendingLog.Clear();
+                _logFlushQueued = false;
             }
+            InstallerTextBox.Text += batch;
+            LogScrollViewer.ScrollToEnd();
         }
 
         private void ApplyBetaBranding()
@@ -371,15 +383,22 @@ namespace PlutoPoint_Installer.Views
             }
         }
 
-        private void CheckHardware()
+        private async Task CheckHardwareAsync()
         {
-            _hardware = HardwareInfo.Detect();
-            LogVendor("Intel", _hardware.HasIntelCpu, _hardware.HasIntelGpu);
-            LogVendor("AMD", _hardware.HasAmdCpu, _hardware.HasAmdGpu);
-            LogVendor("Nvidia", false, _hardware.HasNvidiaGpu);
-            AmdChipsetCheck.IsChecked = _hardware.HasAmdCpu && !HardwareInfo.IsArm64;
-            AmdAdrenalinCheck.IsChecked = _hardware.HasAmdGpu && !HardwareInfo.IsArm64;
-            NvidiaAppCheck.IsChecked = _hardware.HasNvidiaGpu;
+            HardwareInfo hardware = await Task.Run(HardwareInfo.Detect);
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                _hardware = hardware;
+                LogVendor("Intel", hardware.HasIntelCpu, hardware.HasIntelGpu);
+                LogVendor("AMD", hardware.HasAmdCpu, hardware.HasAmdGpu);
+                LogVendor("Nvidia", false, hardware.HasNvidiaGpu);
+                if (hardware.HasAmdCpu && !HardwareInfo.IsArm64)
+                    AmdChipsetCheck.IsChecked = true;
+                if (hardware.HasAmdGpu && !HardwareInfo.IsArm64)
+                    AmdAdrenalinCheck.IsChecked = true;
+                if (hardware.HasNvidiaGpu)
+                    NvidiaAppCheck.IsChecked = true;
+            });
         }
 
         private void LogVendor(string vendor, bool cpu, bool gpu)
@@ -395,6 +414,8 @@ namespace PlutoPoint_Installer.Views
         private async Task CheckShopAsync()
         {
             _shop = await RemoteData.DetectShopAsync(AppendLine);
+            if (_shop == Shop.Unknown)
+                _passwordHashesTask = RemoteData.GetPasswordHashesAsync(AppendLine);
             ShopDetails? details = ShopDetails.For(_shop);
             AppendLine(details == null
                 ? "📍 Location unknown."
@@ -440,7 +461,7 @@ namespace PlutoPoint_Installer.Views
             if (_shop != Shop.Unknown)
                 return true;
 
-            var hashes = await RemoteData.GetPasswordHashesAsync(AppendLine);
+            var hashes = await (_passwordHashesTask ?? RemoteData.GetPasswordHashesAsync(AppendLine));
             if (hashes?.allowedHashes == null || hashes.allowedHashes.Count == 0)
             {
                 AppendLine("❌ Unable to load password hashes.");

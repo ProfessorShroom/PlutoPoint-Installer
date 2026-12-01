@@ -44,6 +44,7 @@ namespace PlutoPoint_Installer.Views
         private string? _appsDir;
         private CancellationTokenSource _stop = new CancellationTokenSource();
         private CancellationTokenSource _kill = new CancellationTokenSource();
+        private CancellationTokenSource _downloadStop = new CancellationTokenSource();
 
         protected override void OnClosing(WindowClosingEventArgs e)
         {
@@ -124,6 +125,9 @@ namespace PlutoPoint_Installer.Views
             _installRunning = true;
             _stop = new CancellationTokenSource();
             _kill = new CancellationTokenSource();
+            _downloadStop = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
+            _downloads.Clear();
+            _startedApps.Clear();
             _afterStop = AfterStop.None;
             _installerActive = false;
             InstallButton.IsEnabled = false;
@@ -142,6 +146,7 @@ namespace PlutoPoint_Installer.Views
             finally
             {
                 RestoreSleepSettings();
+                await FinishDownloadsAsync();
                 await DeleteDownloadsAsync();
                 CancelInstallButton.IsVisible = false;
                 InstallButton.IsVisible = true;
@@ -235,6 +240,10 @@ namespace PlutoPoint_Installer.Views
                 return;
             }
 
+            if (!_hardwareTask.IsCompleted)
+                AppendLine("⏳ Waiting for the hardware check to finish...");
+            await _hardwareTask;
+
             if (StopIfCancelled())
                 return;
 
@@ -273,6 +282,8 @@ namespace PlutoPoint_Installer.Views
                 if (StopIfCancelled(selectedApps.Skip(i)))
                     return;
                 AppDefinition app = selectedApps[i];
+                _startedApps.Add(app);
+                _ = PrefetchNextAsync(selectedApps, i + 1, appsDir);
                 try
                 {
                     await InstallAppAsync(app, appsDir);

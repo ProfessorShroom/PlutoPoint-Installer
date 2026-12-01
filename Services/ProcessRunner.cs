@@ -126,6 +126,10 @@ namespace PlutoPoint_Installer.Services
                 log($"⚠️ Couldn't run {Path.GetFileName(fileName)}: {ex.Message}");
                 return new InstallerResult(InstallerEnd.FailedToStart, -1);
             }
+            finally
+            {
+                InstalledApps.Invalidate();
+            }
         }
     }
 }

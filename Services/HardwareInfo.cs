@@ -4,6 +4,7 @@ using System.Linq;
 using System.Management;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 
 // Copyright © Charlie Howard 2016-2026 All rights reserved
 
@@ -21,8 +22,9 @@ namespace PlutoPoint_Installer.Services
 
         public static HardwareInfo Detect()
         {
-            HashSet<string> gpus = GetGpuVendorIds();
+            Task<HashSet<string>> gpuTask = Task.Run(GetGpuVendorIds);
             string cpu = GetCpuText();
+            HashSet<string> gpus = gpuTask.GetAwaiter().GetResult();
             bool CpuIs(params string[] names) => names.Any(n => cpu.Contains(n, StringComparison.OrdinalIgnoreCase));
             return new HardwareInfo
             {
