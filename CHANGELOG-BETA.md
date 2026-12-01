@@ -2,6 +2,11 @@
 
 Release notes for beta versions. Full releases are in [CHANGELOG.md](CHANGELOG.md).
 
+## 9.1.0.0b3
+
+### Added
+- Added a little something for Christmas.
+
 ## 9.1.0.0b2
 
 ### Changed

@@ -2,11 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using PlutoPoint_Installer.Models;
 using PlutoPoint_Installer.Utilities;
+using PlutoPoint_Installer.Views;
 
 // Copyright © Charlie Howard 2016-2026 All rights reserved
 
@@ -51,7 +53,7 @@ namespace PlutoPoint_Installer.UI
                     AccentA = Color.FromArgb(255, 74, 20, 140), AccentB = Color.FromArgb(255, 173, 20, 87),
                     Sound = (Action?)AudioEffects.PlayCompleteNewYearsChime,
                     Msg = new List<string> { "", "🎉 Happy New Year!", "" },
-                    Img = "newyear", Icon = (string?)null, Rot = 0f
+                    Img = "newyear", Icon = (string?)null, Rot = 0f, Egg = (string?)null
                 },
                 new {
                     Name = "Christmas",
@@ -62,7 +64,7 @@ namespace PlutoPoint_Installer.UI
                     AccentA = Color.FromArgb(255, 255, 90, 90), AccentB = Color.FromArgb(255, 255, 215, 0),
                     Sound = (Action?)AudioEffects.PlayCompleteChristmasChime,
                     Msg = new List<string> { "", "🎄 Merry Christmas!", "" },
-                    Img = "christmas", Icon = (string?)"computerRepairCentreIconChristmas", Rot = 0f
+                    Img = "christmas", Icon = (string?)"computerRepairCentreIconChristmas", Rot = 0f, Egg = (string?)"easterEggs/christmasAtWork.jpg"
                 },
                 new {
                     Name = "Halloween",
@@ -73,7 +75,7 @@ namespace PlutoPoint_Installer.UI
                     AccentA = Color.FromArgb(255, 255, 122, 0), AccentB = Color.FromArgb(255, 255, 179, 71),
                     Sound = (Action?)AudioEffects.PlayCompleteHalloweenChime,
                     Msg = new List<string> { "", "🎃 Boo! Happy Halloween!", "" },
-                    Img = "pumpkin", Icon = (string?)"computerRepairCentreIconHalloween", Rot = 0f
+                    Img = "pumpkin", Icon = (string?)"computerRepairCentreIconHalloween", Rot = 0f, Egg = (string?)null
                 },
                 new {
                     Name = "Valentines",
@@ -84,7 +86,7 @@ namespace PlutoPoint_Installer.UI
                     AccentA = Color.FromArgb(255, 176, 16, 58), AccentB = Color.FromArgb(255, 224, 36, 94),
                     Sound = (Action?)AudioEffects.PlayCompleteValentinesChime,
                     Msg = new List<string> { "", "❤️ Happy Valentines Day!", "" },
-                    Img = "heart", Icon = (string?)"computerRepairCentreIconValentines", Rot = 30f
+                    Img = "heart", Icon = (string?)"computerRepairCentreIconValentines", Rot = 30f, Egg = (string?)null
                 },
                 new {
                     Name = "Puffin Day",
@@ -95,7 +97,7 @@ namespace PlutoPoint_Installer.UI
                     AccentA = Color.FromArgb(255, 255, 106, 19), AccentB = Color.FromArgb(255, 255, 176, 0),
                     Sound = (Action?)null,
                     Msg = new List<string> { "", "🐧 Today is World Puffin day!", "" },
-                    Img = "puffin", Icon = (string?)"computerRepairCentreIconPuffin", Rot = 0f
+                    Img = "puffin", Icon = (string?)"computerRepairCentreIconPuffin", Rot = 0f, Egg = (string?)null
                 },
                 new {
                     Name = "Duck Day",
@@ -106,7 +108,7 @@ namespace PlutoPoint_Installer.UI
                     AccentA = Color.FromArgb(255, 0, 105, 92), AccentB = Color.FromArgb(255, 21, 101, 192),
                     Sound = (Action?)null,
                     Msg = new List<string> { "", "🦆 Today is National Duck day!", "Did someone say duck?", "" },
-                    Img = "duck", Icon = (string?)null, Rot = 0f
+                    Img = "duck", Icon = (string?)null, Rot = 0f, Egg = (string?)null
                 },
                 new {
                     Name = "Dachshund Day",
@@ -117,7 +119,7 @@ namespace PlutoPoint_Installer.UI
                     AccentA = Color.FromArgb(255, 198, 40, 40), AccentB = Color.FromArgb(255, 224, 155, 0),
                     Sound = (Action?)null,
                     Msg = new List<string> { "", "🌭 Today is National Dachshund day!", "" },
-                    Img = "pluto", Icon = (string?)"plutoLogo", Rot = 0f
+                    Img = "pluto", Icon = (string?)"plutoLogo", Rot = 0f, Egg = (string?)null
                 },
                 new {
                     Name = "Pluto Day",
@@ -128,7 +130,7 @@ namespace PlutoPoint_Installer.UI
                     AccentA = Color.FromArgb(255, 106, 27, 154), AccentB = Color.FromArgb(255, 216, 27, 96),
                     Sound = (Action?)null,
                     Msg = new List<string> { "", "🪐🌭🎂 Today is Pluto's Birthday!", "" },
-                    Img = "pluto", Icon = (string?)"plutoLogo", Rot = 0f
+                    Img = "pluto", Icon = (string?)"plutoLogo", Rot = 0f, Egg = (string?)null
                 },
                 new {
                     Name = "Hippo Day",
@@ -139,7 +141,7 @@ namespace PlutoPoint_Installer.UI
                     AccentA = Color.FromArgb(255, 248, 165, 194), AccentB = Color.FromArgb(255, 214, 162, 232),
                     Sound = (Action?)null,
                     Msg = new List<string> { "", "🦛 Today is World Hippo day!", "Don't get too excited Steve", "" },
-                    Img = "hippo", Icon = (string?)null, Rot = 0f
+                    Img = "hippo", Icon = (string?)null, Rot = 0f, Egg = (string?)null
                 },
                 new {
                     Name = "Rhino Day",
@@ -150,7 +152,7 @@ namespace PlutoPoint_Installer.UI
                     AccentA = Color.FromArgb(255, 255, 183, 77), AccentB = Color.FromArgb(255, 255, 138, 101),
                     Sound = (Action?)null,
                     Msg = new List<string> { "", "🦏 Today is World Rhino day!", "Don't get too excited Steve", "" },
-                    Img = "rhino", Icon = (string?)null, Rot = 0f
+                    Img = "rhino", Icon = (string?)null, Rot = 0f, Egg = (string?)null
                 },
                 new {
                     Name = "Star Wars Day",
@@ -161,7 +163,7 @@ namespace PlutoPoint_Installer.UI
                     AccentA = Color.FromArgb(255, 255, 232, 31), AccentB = Color.FromArgb(255, 255, 179, 0),
                     Sound = (Action?)null,
                     Msg = new List<string> { "", "🌌 Today is Star Wars day!", "May the 4th be with you!", "" },
-                    Img = "starwars", Icon = (string?)null, Rot = 0f
+                    Img = "starwars", Icon = (string?)null, Rot = 0f, Egg = (string?)null
                 }
             };
 
@@ -183,6 +185,7 @@ namespace PlutoPoint_Installer.UI
                     Messages = e.Msg,
                     OverlayImage = e.Img,
                     OverlayIcon = e.Icon,
+                    EasterEggImage = e.Egg,
                     RotationDegrees = e.Rot,
                     TitleSuffix = e.Title,
                     TextColor = e.Text,
@@ -316,6 +319,14 @@ namespace PlutoPoint_Installer.UI
             overlayImageControl.IsVisible = currentEvent.OverlayImage != null;
             if (overlayImageControl.RenderTransform is RotateTransform rotateTransform)
                 rotateTransform.Angle = currentEvent.RotationDegrees;
+            if (currentEvent.OverlayImage != null && currentEvent.EasterEggImage != null)
+            {
+                string title = currentEvent.TitleSuffix ?? currentEvent.Name;
+                Bitmap easterEgg = new Bitmap(AssetLoader.Open(new Uri($"avares://Computer Repair Centre Installer/Resources/images/{currentEvent.EasterEggImage}")));
+                overlayImageControl.IsHitTestVisible = true;
+                overlayImageControl.Cursor = new Cursor(StandardCursorType.Hand);
+                overlayImageControl.PointerPressed += (_, _) => new EasterEggWindow(title, easterEgg, window.Icon).Show(window);
+            }
         }
     }
 }

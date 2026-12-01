@@ -17,6 +17,7 @@ namespace PlutoPoint_Installer.Models
         public Action? PlaySound { get; set; }
         public string? OverlayImage { get; set; }
         public string? OverlayIcon { get; set; }
+        public string? EasterEggImage { get; set; }
         public float RotationDegrees { get; set; }
         public string? TitleSuffix { get; set; }
         public Color TextColor { get; set; } = Colors.White;
