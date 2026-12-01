@@ -35,6 +35,28 @@ Disables sleep and screen timeout while on AC power during the install, then res
 
 #### Latest Update
 
+**Version 9.1.0.0**
+
+- **_9.1.0.0_** Added a little something for Christmas.
+- **_9.1.0.0_** The next app now downloads while the current one is installing.
+- **_9.1.0.0_** winget now gets ready as soon as the installer opens, instead of when the first app needs it.
+- **_9.1.0.0_** Apps installed with winget are now checked with a quick file and registry check, and only fall back to asking winget if that doesn't find them.
+- **_9.1.0.0_** Checking whether NanaZip is installed no longer starts PowerShell.
+- **_9.1.0.0_** The list of installed programs is now read once and reused until something is installed or removed.
+- **_9.1.0.0_** The window now opens without waiting for the CPU and GPU check, and the CPU and GPU are checked at the same time.
+- **_9.1.0.0_** Startup is faster because the installer is now built with ReadyToRun.
+- **_9.1.0.0_** The public IP address is now requested from all services at once, and the shop list loads at the same time.
+- **_9.1.0.0_** Shop and password hashes are now checked in parallel, and the password list loads in the background when the shop isn't recognised.
+- **_9.1.0.0_** Only IPv4 addresses are now used to recognise the shop.
+- **_9.1.0.0_** The install log now keeps its file open and adds new lines to the window in batches, so it no longer slows down as the log grows.
+- **_9.1.0.0_** The README screenshot now always uses the normal theme, instead of whichever holiday or birthday it is when it's taken.
+
+
+#### Older Updates
+
+<details markdown="1">
+<summary><strong>Version 9.x - The .NET 10 Update</strong></summary>
+
 **Version 9.0.0.0 - The .NET 10 Update**
 
 - **_9.0.0.0_** AMD Chipset Drivers, AMD Software: Adrenalin Edition and Nvidia App are now skipped if they're already installed.
@@ -59,8 +81,7 @@ Disables sleep and screen timeout while on AC power during the install, then res
 - **_9.0.0.0_** Fixed Close cancelling shutdowns the installer didn't schedule.
 - **_9.0.0.0_** Fixed the year range in the copyright workflow's commit message.
 
-
-#### Older Updates
+</details>
 
 <details markdown="1">
 <summary><strong>Version 8.x - The Reliability Update</strong></summary>
