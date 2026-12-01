@@ -2,6 +2,11 @@
 
 Release notes for beta versions. Full releases are in [CHANGELOG.md](CHANGELOG.md).
 
+## 9.1.0.0b2
+
+### Changed
+- The README screenshot now always uses the normal theme, instead of whichever holiday or birthday it is when it's taken.
+
 ## 9.1.0.0b1
 
 ### Changed

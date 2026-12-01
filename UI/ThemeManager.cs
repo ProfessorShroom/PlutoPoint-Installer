@@ -241,7 +241,9 @@ namespace PlutoPoint_Installer.UI
             return new DateTime(year, month, day).AddDays(-47);
         }
 
-        public InstallerEvent? GetCurrentEvent() => GetEvent(DateTime.Today);
+        public static bool EventsDisabled { get; set; }
+
+        public InstallerEvent? GetCurrentEvent() => EventsDisabled ? null : GetEvent(DateTime.Today);
 
         public InstallerEvent? GetEvent(DateTime date) => _events.FirstOrDefault(e => e.IsActiveToday(date));
 

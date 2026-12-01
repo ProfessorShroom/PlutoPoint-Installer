@@ -24,6 +24,7 @@ namespace PlutoPoint_Installer.Tools.Screenshot
                 .WithInterFont()
                 .SetupWithoutStarting();
 
+            UI.ThemeManager.EventsDisabled = true;
             var window = new Views.MainWindow();
             window.Show();
 
