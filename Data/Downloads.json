@@ -1,33 +1,33 @@
 {
   "crcOEM": "https://crcoem.professorshroom.com",
-  "anyDesk": "https://cloud.crchq.net/s/KeWJFWMGCkCcM4b/anyDesk.msi",
-  "bingWallpapers": "https://cloud.crchq.net/s/KeWJFWMGCkCcM4b/bingWallpapers.msi",
-  "bitDefender": "https://cloud.crchq.net/s/KeWJFWMGCkCcM4b/bitDefender.exe",
+  "anyDesk": "https://cloud.crchq.net/public.php/dav/files/KeWJFWMGCkCcM4b/anyDesk.msi",
+  "bingWallpapers": "https://cloud.crchq.net/public.php/dav/files/KeWJFWMGCkCcM4b/bingWallpapers.msi",
+  "bitDefender": "https://cloud.crchq.net/public.php/dav/files/KeWJFWMGCkCcM4b/bitDefender.exe",
   "discord": "https://discord.com/api/download?platform=win",
   "googleChrome": "https://dl.google.com/tag/s/appguid%3D%7B8A69D345-D564-463c-AFF1-A69D9E530F96%7D&iid=&lang=en&browser=4&usagestats=0&appname=Google%2520Chrome%2520Enterprise&needsadmin=false/edgedl/chrome/install/GoogleChromeStandaloneEnterprise64.msi",
   "mozillaFirefox": "https://download.mozilla.org/?product=firefox-msi-latest-ssl&os=win64&lang=en-GB",
   "mozillaThunderbird": "https://download.mozilla.org/?product=thunderbird-msi-latest-ssl&os=win64&lang=en-GB",
-  "steam": "https://cloud.crchq.net/s/KeWJFWMGCkCcM4b/steam.exe",
-  "vlcMediaPlayer": "https://cloud.crchq.net/s/KeWJFWMGCkCcM4b/vlcMediaPlayer.msi",
-  "office2024": "https://cloud.crchq.net/s/KeWJFWMGCkCcM4b/office2024.exe",
+  "steam": "https://cloud.crchq.net/public.php/dav/files/KeWJFWMGCkCcM4b/steam.exe",
+  "vlcMediaPlayer": "https://cloud.crchq.net/public.php/dav/files/KeWJFWMGCkCcM4b/vlcMediaPlayer.msi",
+  "office2024": "https://cloud.crchq.net/public.php/dav/files/KeWJFWMGCkCcM4b/office2024.exe",
   "arm64": {
     "googleChrome": "https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise_arm64.msi",
     "mozillaFirefox": "https://download.mozilla.org/?product=firefox-latest-ssl&os=win64-aarch64&lang=en-GB",
-    "vlcMediaPlayer": "https://cloud.crchq.net/s/KeWJFWMGCkCcM4b/vlcMediaPlayerARM.msi"
+    "vlcMediaPlayer": "https://cloud.crchq.net/public.php/dav/files/KeWJFWMGCkCcM4b/vlcMediaPlayerARM.msi"
   },
   "fallback": {
-    "nanaZip": "https://cloud.crchq.net/s/KeWJFWMGCkCcM4b/nanaZip.msixbundle",
-    "libreOffice": "https://cloud.crchq.net/s/KeWJFWMGCkCcM4b/libreOffice.msi",
-    "nvidiaApp": "https://cloud.crchq.net/s/KeWJFWMGCkCcM4b/nvidiaApp.exe",
-    "amdChipset": "https://cloud.crchq.net/s/KeWJFWMGCkCcM4b/amdChipset.exe",
-    "discord": "https://cloud.crchq.net/s/KeWJFWMGCkCcM4b/discord.exe",
-    "googleChrome": "https://cloud.crchq.net/s/KeWJFWMGCkCcM4b/googleChrome.msi",
-    "mozillaFirefox": "https://cloud.crchq.net/s/KeWJFWMGCkCcM4b/mozillaFirefox.msi",
-    "mozillaThunderbird": "https://cloud.crchq.net/s/KeWJFWMGCkCcM4b/mozillaThunderbird.msi",
+    "nanaZip": "https://cloud.crchq.net/public.php/dav/files/KeWJFWMGCkCcM4b/nanaZip.msixbundle",
+    "libreOffice": "https://cloud.crchq.net/public.php/dav/files/KeWJFWMGCkCcM4b/libreOffice.msi",
+    "nvidiaApp": "https://cloud.crchq.net/public.php/dav/files/KeWJFWMGCkCcM4b/nvidiaApp.exe",
+    "amdChipset": "https://cloud.crchq.net/public.php/dav/files/KeWJFWMGCkCcM4b/amdChipset.exe",
+    "discord": "https://cloud.crchq.net/public.php/dav/files/KeWJFWMGCkCcM4b/discord.exe",
+    "googleChrome": "https://cloud.crchq.net/public.php/dav/files/KeWJFWMGCkCcM4b/googleChrome.msi",
+    "mozillaFirefox": "https://cloud.crchq.net/public.php/dav/files/KeWJFWMGCkCcM4b/mozillaFirefox.msi",
+    "mozillaThunderbird": "https://cloud.crchq.net/public.php/dav/files/KeWJFWMGCkCcM4b/mozillaThunderbird.msi",
     "arm64": {
-      "libreOffice": "https://cloud.crchq.net/s/KeWJFWMGCkCcM4b/libreOfficeARM.msi",
-      "googleChrome": "https://cloud.crchq.net/s/KeWJFWMGCkCcM4b/googleChromeARM.msi",
-      "mozillaFirefox": "https://cloud.crchq.net/s/KeWJFWMGCkCcM4b/mozillaFirefoxARM.exe"
+      "libreOffice": "https://cloud.crchq.net/public.php/dav/files/KeWJFWMGCkCcM4b/libreOfficeARM.msi",
+      "googleChrome": "https://cloud.crchq.net/public.php/dav/files/KeWJFWMGCkCcM4b/googleChromeARM.msi",
+      "mozillaFirefox": "https://cloud.crchq.net/public.php/dav/files/KeWJFWMGCkCcM4b/mozillaFirefoxARM.exe"
     }
   }
 }
