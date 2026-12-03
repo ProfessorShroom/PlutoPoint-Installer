@@ -14,13 +14,23 @@ namespace PlutoPoint_Installer.Models
         public string googleChrome { get; set; } = null!;
         public string mozillaFirefox { get; set; } = null!;
         public string mozillaThunderbird { get; set; } = null!;
-        public string nanaZip { get; set; } = null!;
         public string steam { get; set; } = null!;
         public string vlcMediaPlayer { get; set; } = null!;
         public string office2024 { get; set; } = null!;
-        public string? libreOfficeFallback { get; set; }
-        public string? nvidiaAppFallback { get; set; }
-        public string? amdChipsetFallback { get; set; }
         public Dictionary<string, string>? arm64 { get; set; }
+        public FallbackUrls? fallback { get; set; }
+    }
+
+    public class FallbackUrls
+    {
+        public string? nanaZip { get; set; }
+        public string? libreOffice { get; set; }
+        public string? nvidiaApp { get; set; }
+        public string? amdChipset { get; set; }
+        public string? discord { get; set; }
+        public string? googleChrome { get; set; }
+        public string? mozillaFirefox { get; set; }
+        public string? mozillaThunderbird { get; set; }
+        public FallbackUrls? arm64 { get; set; }
     }
 }

@@ -20,6 +20,7 @@ namespace PlutoPoint_Installer.Views
             public required CheckBox Check { get; init; }
             public required string InstallerFileName { get; init; }
             public Func<Uri>? Url { get; init; }
+            public Func<string?>? Fallback { get; init; }
             public Func<string, Task<bool?>>? Download { get; init; }
             public string? WingetId { get; init; }
             public string Arguments { get; init; } = "";
@@ -48,7 +49,7 @@ namespace PlutoPoint_Installer.Views
                     Name = "NanaZip",
                     Check = NanaZipCheck,
                     InstallerFileName = "nanaZip.msixbundle",
-                    Url = () => nanaZipURL,
+                    Download = path => _vendorDownloads.NanaZipAsync(path, FallbackUrl(f => f.nanaZip), _downloadStop.Token),
                     IsInstalled = InstalledApps.IsNanaZipInstalled
                 },
                 new()
@@ -93,6 +94,7 @@ namespace PlutoPoint_Installer.Views
                     Check = DiscordCheck,
                     InstallerFileName = "discord.exe",
                     Url = () => discordURL,
+                    Fallback = () => FallbackUrl(f => f.discord),
                     WingetId = "Discord.Discord",
                     Arguments = "-s",
                     Elevate = true,
@@ -106,6 +108,7 @@ namespace PlutoPoint_Installer.Views
                     Check = GoogleChromeCheck,
                     InstallerFileName = "googleChrome.msi",
                     Url = () => googleChromeURL,
+                    Fallback = () => FallbackUrl(f => f.googleChrome),
                     WingetId = "Google.Chrome",
                     IsInstalled = () =>
                         File.Exists(@"C:\Program Files\Google\Chrome\Application\chrome.exe") ||
@@ -131,7 +134,7 @@ namespace PlutoPoint_Installer.Views
                     Name = "AMD Chipset Drivers",
                     Check = AmdChipsetCheck,
                     InstallerFileName = "amdChipset.exe",
-                    Download = path => _vendorDownloads.AmdChipsetAsync(path, urls, _downloadStop.Token),
+                    Download = path => _vendorDownloads.AmdChipsetAsync(path, FallbackUrl(f => f.amdChipset), _downloadStop.Token),
                     IsInstalled = InstalledApps.IsAmdChipsetInstalled,
                     Arguments = "/S",
                     Elevate = true,
@@ -156,7 +159,7 @@ namespace PlutoPoint_Installer.Views
                     Name = "Nvidia App",
                     Check = NvidiaAppCheck,
                     InstallerFileName = "nvidiaApp.exe",
-                    Download = path => _vendorDownloads.NvidiaAppAsync(path, urls, _downloadStop.Token),
+                    Download = path => _vendorDownloads.NvidiaAppAsync(path, FallbackUrl(f => f.nvidiaApp), _downloadStop.Token),
                     IsInstalled = InstalledApps.IsNvidiaAppInstalled,
                     Arguments = "/s",
                     Elevate = true,
@@ -168,6 +171,7 @@ namespace PlutoPoint_Installer.Views
                     Check = MozillaFirefoxCheck,
                     InstallerFileName = firefoxIsExe ? "mozillaFirefox.exe" : "mozillaFirefox.msi",
                     Url = () => mozillaFirefoxURL,
+                    Fallback = () => FallbackUrl(f => f.mozillaFirefox),
                     WingetId = "Mozilla.Firefox",
                     Arguments = firefoxIsExe ? "/S" : "",
                     IsInstalled = () =>
@@ -181,6 +185,7 @@ namespace PlutoPoint_Installer.Views
                     Check = MozillaThunderbirdCheck,
                     InstallerFileName = "mozillaThunderbird.msi",
                     Url = () => mozillaThunderbirdURL,
+                    Fallback = () => FallbackUrl(f => f.mozillaThunderbird),
                     WingetId = "Mozilla.Thunderbird",
                     IsInstalled = () =>
                         File.Exists(@"C:\Program Files\Mozilla Thunderbird\thunderbird.exe") ||
@@ -296,7 +301,13 @@ namespace PlutoPoint_Installer.Views
             if (app.Download != null)
                 return await app.Download(installerPath);
             AppendLine($"🔄 Downloading {app.Name}...");
-            return await _downloader.DownloadWithRetryAsync(app.Url!(), installerPath, app.Name, _downloadStop.Token);
+            if (await _downloader.DownloadWithRetryAsync(app.Url!(), installerPath, app.Name, _downloadStop.Token))
+                return true;
+            string? fallback = app.Fallback?.Invoke();
+            if (fallback == null)
+                return false;
+            AppendLine($"🔁 Using the fallback {app.Name} download...");
+            return await _downloader.DownloadWithRetryAsync(new Uri(fallback), installerPath, app.Name, _downloadStop.Token);
         }
 
         private async Task PrefetchNextAsync(List<AppDefinition> apps, int from, string appsDir)

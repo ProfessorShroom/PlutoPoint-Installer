@@ -27,12 +27,12 @@ namespace PlutoPoint_Installer.Services
 
         public static Task<DownloadUrls?> GetDownloadUrlsAsync(Action<string> log) => LoadAsync<DownloadUrls>("Downloads.json", "URLs", log);
 
-        public static Task<PasswordHashes?> GetPasswordHashesAsync(Action<string> log) => LoadAsync<PasswordHashes>("PasswordsV2.json", "hashes", log);
+        public static Task<PasswordHashes?> GetPasswordHashesAsync(Action<string> log) => LoadAsync<PasswordHashes>("Passwords.json", "hashes", log);
 
         public static async Task<Shop> DetectShopAsync(Action<string> log)
         {
             Task<string?> ipTask = GetPublicIpAsync();
-            Task<LocationHashes?> hashesTask = LoadAsync<LocationHashes>("IPsV2.json", "hashes", log);
+            Task<LocationHashes?> hashesTask = LoadAsync<LocationHashes>("IPs.json", "hashes", log);
             await Task.WhenAll(ipTask, hashesTask);
             string? ip = ipTask.Result;
             if (ip == null)

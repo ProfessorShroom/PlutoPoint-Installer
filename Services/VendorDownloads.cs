@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Net.Http;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -48,6 +50,12 @@ namespace PlutoPoint_Installer.Services
             @"(?:https?:)?(?:\\?/){2}drivers\.amd\.com(?:\\?/)drivers(?:\\?/)installer(?:\\?/)[\w.\\/-]*?amd-software-adrenalin-edition-([\d.]+)-minimalsetup-\d+_web\.exe",
             RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+        private const string NanaZipLatestRelease = "https://api.github.com/repos/M2Team/NanaZip/releases/latest";
+
+        private static readonly Regex NanaZipAssetRegex = new Regex(
+            @"^NanaZip_[\d.]+\.msixbundle$",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
         private static readonly Regex LibreOfficeVersionRegex = new Regex(
             @"(\d+\.\d+(?:\.\d+)?)[^0-9]{0,100}Windows \(x86-64\)",
             RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -87,6 +95,19 @@ namespace PlutoPoint_Installer.Services
         {
             Match match = NvidiaAppLinkRegex.Match(content);
             return match.Success ? CleanLink(match.Value) : null;
+        }
+
+        public static string? FindNanaZipLink(string releaseJson)
+        {
+            using JsonDocument doc = JsonDocument.Parse(releaseJson);
+            if (!doc.RootElement.TryGetProperty("assets", out JsonElement assets)) return null;
+            foreach (JsonElement asset in assets.EnumerateArray())
+            {
+                string? name = asset.GetProperty("name").GetString();
+                if (name != null && NanaZipAssetRegex.IsMatch(name))
+                    return asset.GetProperty("browser_download_url").GetString();
+            }
+            return null;
         }
 
         public static string? FindLibreOfficeVersion(string html)
@@ -134,14 +155,49 @@ namespace PlutoPoint_Installer.Services
             return false;
         }
 
-        public async Task<bool?> AmdChipsetAsync(string installerPath, DownloadUrls urls, CancellationToken stop)
+        public async Task<bool?> NanaZipAsync(string installerPath, string? fallback, CancellationToken stop)
+        {
+            _log("🔄 Finding the latest NanaZip release on GitHub...");
+            string? link = null;
+            try
+            {
+                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stop);
+                timeout.CancelAfter(TimeSpan.FromSeconds(30));
+                using var request = new HttpRequestMessage(HttpMethod.Get, NanaZipLatestRelease);
+                request.Headers.Accept.ParseAdd("application/vnd.github+json");
+                using HttpResponseMessage response = await Downloader.BrowserHttp.SendAsync(request, timeout.Token);
+                response.EnsureSuccessStatusCode();
+                link = FindNanaZipLink(await response.Content.ReadAsStringAsync(timeout.Token));
+            }
+            catch (Exception ex)
+            {
+                stop.ThrowIfCancellationRequested();
+                _log($"⚠️ GitHub release check failed: {ex.Message}");
+            }
+            if (link != null)
+            {
+                _log($"🔗 Found latest NanaZip: {link}");
+                if (await _downloader.DownloadWithRetryAsync(new Uri(link), installerPath, "NanaZip", stop))
+                    return true;
+            }
+            else
+            {
+                _log("⚠️ Could not find the NanaZip msixbundle on GitHub.");
+            }
+            if (fallback == null)
+                return false;
+            _log("🔁 Using the fallback NanaZip download...");
+            return await _downloader.DownloadWithRetryAsync(new Uri(fallback), installerPath, "NanaZip", stop);
+        }
+
+        public async Task<bool?> AmdChipsetAsync(string installerPath, string? fallback, CancellationToken stop)
         {
             _log("🔄 Searching for latest AMD Chipset Drivers...");
             var candidates = new List<string>();
             string? newest = await SearchPagesAsync("AMD", AmdChipsetPages, c => FindNewestLink(c, AmdChipsetLinkRegex), stop);
             if (newest != null) candidates.Add(newest);
             candidates.Add(AmdChipsetStableUrl);
-            if (!string.IsNullOrWhiteSpace(urls.amdChipsetFallback)) candidates.Add(urls.amdChipsetFallback);
+            if (fallback != null) candidates.Add(fallback);
             return await DownloadFromCandidatesAsync("AMD Chipset Drivers", candidates, installerPath, stop);
         }
 
@@ -157,14 +213,14 @@ namespace PlutoPoint_Installer.Services
             return await DownloadFromCandidatesAsync("AMD Software: Adrenalin Edition", new[] { newest }, installerPath, stop);
         }
 
-        public async Task<bool?> NvidiaAppAsync(string installerPath, DownloadUrls urls, CancellationToken stop)
+        public async Task<bool?> NvidiaAppAsync(string installerPath, string? fallback, CancellationToken stop)
         {
             _log("🔄 Searching for latest Nvidia App installer...");
             string? link = await SearchPagesAsync("Nvidia", NvidiaAppPages, FindNvidiaLink, stop);
-            if (link == null && !string.IsNullOrWhiteSpace(urls.nvidiaAppFallback))
+            if (link == null && fallback != null)
             {
                 _log("🔁 Using fallback Nvidia App link from Downloads.json.");
-                link = urls.nvidiaAppFallback;
+                link = fallback;
             }
             if (link == null)
             {

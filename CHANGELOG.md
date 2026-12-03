@@ -1,5 +1,18 @@
 # Changelog
 
+## 9.2.0.0
+
+### Added
+- Discord, Google Chrome, Mozilla Firefox and Mozilla Thunderbird now have backup download links in Downloads.json, used if the normal download fails.
+- Google Chrome and Mozilla Firefox on ARM64 have their own backup links.
+
+### Changed
+- NanaZip now downloads the latest release from GitHub, and only uses the link in Downloads.json as a backup.
+- All backup download links in Downloads.json are now grouped under "fallback", with ARM64 ones under "fallback" > "arm64".
+
+### Removed
+- Removed the old SHA-256 Passwords.json and IPs.json. PasswordsV2.json and IPsV2.json are now called Passwords.json and IPs.json.
+
 ## 9.1.0.0
 
 ### Added

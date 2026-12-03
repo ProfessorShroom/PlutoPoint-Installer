@@ -58,6 +58,14 @@ namespace PlutoPoint_Installer.Views
 
         private string ResolveUrl(string key, string defaultUrl) => ArmOverride(key) ?? defaultUrl;
 
+        private string? FallbackUrl(Func<FallbackUrls, string?> pick)
+        {
+            string? armUrl = HardwareInfo.IsArm64 && urls.fallback?.arm64 != null ? pick(urls.fallback.arm64) : null;
+            if (!string.IsNullOrWhiteSpace(armUrl)) return armUrl;
+            string? url = urls.fallback != null ? pick(urls.fallback) : null;
+            return string.IsNullOrWhiteSpace(url) ? null : url;
+        }
+
         private Uri crcOEMURL => new Uri(ResolveUrl("crcOEM", urls.crcOEM));
         private Uri anyDeskURL => new Uri(ResolveUrl("anyDesk", urls.anyDesk));
         private Uri bingWallpapersURL => new Uri(ResolveUrl("bingWallpapers", urls.bingWallpapers));
@@ -66,12 +74,10 @@ namespace PlutoPoint_Installer.Views
         private Uri googleChromeURL => new Uri(ResolveUrl("googleChrome", urls.googleChrome));
         private Uri mozillaFirefoxURL => new Uri(ResolveUrl("mozillaFirefox", urls.mozillaFirefox));
         private Uri mozillaThunderbirdURL => new Uri(ResolveUrl("mozillaThunderbird", urls.mozillaThunderbird));
-        private Uri nanaZipURL => new Uri(ResolveUrl("nanaZip", urls.nanaZip));
         private Uri steamURL => new Uri(ResolveUrl("steam", urls.steam));
         private Uri vlcMediaPlayerURL => new Uri(ResolveUrl("vlcMediaPlayer", urls.vlcMediaPlayer));
         private Uri office2024URL => new Uri(ResolveUrl("office2024", urls.office2024));
-        private Uri libreOfficeFallbackURL => new Uri(ResolveUrl("libreOfficeFallback",
-            string.IsNullOrWhiteSpace(urls.libreOfficeFallback) ? "https://libreoffice.professorshroom.com" : urls.libreOfficeFallback));
+        private Uri libreOfficeFallbackURL => new Uri(FallbackUrl(f => f.libreOffice) ?? "https://libreoffice.professorshroom.com");
 
         private const string Office2024Config = @"<Configuration>
   <Add OfficeClientEdition=""64"" Channel=""PerpetualVL2024"">

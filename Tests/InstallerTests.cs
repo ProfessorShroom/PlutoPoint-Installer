@@ -71,6 +71,17 @@ namespace PlutoPoint_Installer.Tests
             VendorDownloads.FindNvidiaLink($"x \"{link}\" y"));
 
         [Fact]
+        public void NanaZipSkipsPreview() => Assert.Equal(
+            "https://github.com/M2Team/NanaZip/releases/download/7.0.1882.0/NanaZip_7.0.1882.0.msixbundle",
+            VendorDownloads.FindNanaZipLink("""
+                {"assets":[
+                  {"name":"NanaZipPreview_7.0.1882.0.msixbundle","browser_download_url":"https://github.com/M2Team/NanaZip/releases/download/7.0.1882.0/NanaZipPreview_7.0.1882.0.msixbundle"},
+                  {"name":"NanaZip_7.0.1882.0_Binaries.zip","browser_download_url":"https://github.com/M2Team/NanaZip/releases/download/7.0.1882.0/NanaZip_7.0.1882.0_Binaries.zip"},
+                  {"name":"NanaZip_7.0.1882.0.msixbundle","browser_download_url":"https://github.com/M2Team/NanaZip/releases/download/7.0.1882.0/NanaZip_7.0.1882.0.msixbundle"}
+                ]}
+                """));
+
+        [Fact]
         public void NoLink()
         {
             Assert.Null(VendorDownloads.FindNvidiaLink("nothing here"));
