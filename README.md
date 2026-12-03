@@ -35,6 +35,20 @@ Disables sleep and screen timeout while on AC power during the install, then res
 
 #### Latest Update
 
+**Version 9.2.0.0**
+
+- **_9.2.0.0_** Discord, Google Chrome, Mozilla Firefox and Mozilla Thunderbird now have backup download links in Downloads.json, used if the normal download fails.
+- **_9.2.0.0_** Google Chrome and Mozilla Firefox on ARM64 have their own backup links.
+- **_9.2.0.0_** NanaZip now downloads the latest release from GitHub, and only uses the link in Downloads.json as a backup.
+- **_9.2.0.0_** All backup download links in Downloads.json are now grouped under "fallback", with ARM64 ones under "fallback" > "arm64".
+- **_9.2.0.0_** Removed the old SHA-256 Passwords.json and IPs.json. PasswordsV2.json and IPsV2.json are now called Passwords.json and IPs.json.
+
+
+#### Older Updates
+
+<details markdown="1">
+<summary><strong>Version 9.x - The .NET 10 Update</strong></summary>
+
 **Version 9.1.0.0**
 
 - **_9.1.0.0_** Added a little something for Christmas.
@@ -50,12 +64,6 @@ Disables sleep and screen timeout while on AC power during the install, then res
 - **_9.1.0.0_** Only IPv4 addresses are now used to recognise the shop.
 - **_9.1.0.0_** The install log now keeps its file open and adds new lines to the window in batches, so it no longer slows down as the log grows.
 - **_9.1.0.0_** The README screenshot now always uses the normal theme, instead of whichever holiday or birthday it is when it's taken.
-
-
-#### Older Updates
-
-<details markdown="1">
-<summary><strong>Version 9.x - The .NET 10 Update</strong></summary>
 
 **Version 9.0.0.0 - The .NET 10 Update**
 
