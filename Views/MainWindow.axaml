@@ -60,7 +60,7 @@
             <CheckBox x:Name="AnyDeskCheck" Theme="{StaticResource IconToggleCheckBoxTheme}" IsChecked="True" ToolTip.Tip="AnyDesk Remote Support Software">
               <Image Source="avares://Computer Repair Centre Installer/Resources/icons/anyDesk.png" Width="32" Height="32" />
             </CheckBox>
-            <CheckBox x:Name="BingWallpapersCheck" Theme="{StaticResource IconToggleCheckBoxTheme}" IsChecked="True" ToolTip.Tip="Bing Wallpapers (New wallpaper everyday)">
+            <CheckBox x:Name="BingWallpapersCheck" Theme="{StaticResource IconToggleCheckBoxTheme}" IsChecked="True" ToolTip.Tip="Bing Wallpaper (New wallpaper every day)">
               <Image Source="avares://Computer Repair Centre Installer/Resources/icons/bingWallpaper.png" Width="32" Height="32" />
             </CheckBox>
             <CheckBox x:Name="BitDefenderCheck" Theme="{StaticResource IconToggleCheckBoxTheme}" ToolTip.Tip="BitDefender Anti-Virus">

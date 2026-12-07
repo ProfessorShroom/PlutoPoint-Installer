@@ -6,9 +6,7 @@ namespace PlutoPoint_Installer.Models
 {
     public class DownloadUrls
     {
-        public string crcOEM { get; set; } = null!;
         public string anyDesk { get; set; } = null!;
-        public string bingWallpapers { get; set; } = null!;
         public string bitDefender { get; set; } = null!;
         public string discord { get; set; } = null!;
         public string googleChrome { get; set; } = null!;

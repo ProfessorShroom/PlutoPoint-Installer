@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.Platform;
 using Microsoft.Win32;
 using PlutoPoint_Installer.Models;
 using PlutoPoint_Installer.Services;
@@ -66,13 +67,14 @@ namespace PlutoPoint_Installer.Views
                 },
                 new()
                 {
-                    Name = "Bing Wallpapers",
+                    Name = "Bing Wallpaper",
                     Check = BingWallpapersCheck,
-                    InstallerFileName = "bingWallpapers.msi",
-                    Url = () => bingWallpapersURL,
+                    InstallerFileName = "bingWallpaper.ps1",
+                    Download = WriteBingWallpaperScriptAsync,
+                    Arguments = "-Install -MaxAttempts 3 -RetrySeconds 10",
                     IsInstalled = () =>
-                        File.Exists(Path.Combine(localAppData, @"Microsoft\BingWallpaperApp\BingWallpaperApp.exe")) ||
-                        InstalledApps.IsListed(n => n.StartsWith("Bing Wallpaper", StringComparison.OrdinalIgnoreCase))
+                        File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"Computer Repair Centre\Bing Wallpaper\BingWallpaper.ps1")) &&
+                        File.Exists(Path.Combine(Environment.SystemDirectory, "Tasks", "Bing Wallpaper"))
                 },
                 new()
                 {
@@ -383,9 +385,19 @@ namespace PlutoPoint_Installer.Views
                     return ("msiexec", $"/package \"{installerPath}\" /passive {app.Arguments}".TrimEnd());
                 case ".msixbundle":
                     return ("powershell", $"-NoProfile -NonInteractive -Command Add-AppxPackage -Path '{installerPath}'");
+                case ".ps1":
+                    return ("powershell", $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{installerPath}\" {app.Arguments}".TrimEnd());
                 default:
                     return (installerPath, app.Arguments);
             }
+        }
+
+        private static async Task<bool?> WriteBingWallpaperScriptAsync(string path)
+        {
+            await using Stream source = AssetLoader.Open(new Uri("avares://Computer Repair Centre Installer/Resources/scripts/BingWallpaper.ps1"));
+            await using FileStream target = File.Create(path);
+            await source.CopyToAsync(target);
+            return true;
         }
 
         private void ReportInstallOutcome(AppDefinition app, bool? detected, InstallerResult result)

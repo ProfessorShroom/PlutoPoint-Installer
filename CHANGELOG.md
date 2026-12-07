@@ -1,5 +1,19 @@
 # Changelog
 
+## 9.3.0.0
+
+### Added
+- Bing Wallpaper is now our own script instead of Microsoft's Bing Wallpaper app. It sets Bing's image of the day at logon and every day at 9am, for every user on the PC.
+- Bing Wallpaper leaves the wallpaper alone if the customer picks their own, but takes it back from Windows defaults and Windows Spotlight.
+- Microsoft's Bing Wallpaper app is uninstalled when Bing Wallpaper is installed, so the two don't fight over the wallpaper.
+
+### Changed
+- The OEM support website links now go to computerrepaircentre.uk.
+
+### Removed
+- Removed the OEM logo, as Windows 11 no longer shows it. Any logo set by an older version is cleared.
+- Removed the Bing Wallpaper app and OEM logo links from Downloads.json.
+
 ## 9.2.0.0
 
 ### Added

@@ -57,8 +57,9 @@
     <AvaloniaResource Include="Resources\icons\**" />
     <AvaloniaResource Include="Resources\images\**" />
     <AvaloniaResource Include="Resources\fonts\**" />
+    <AvaloniaResource Include="Resources\scripts\**" />
     <None Include="Data\**" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="Resources\**" Exclude="Resources\icons\**;Resources\images\**;Resources\fonts\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Resources\**" Exclude="Resources\icons\**;Resources\images\**;Resources\fonts\**;Resources\scripts\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <Target Name="AutoPublishSingleFile" AfterTargets="Build" Condition="'$(Configuration)'=='Release'">

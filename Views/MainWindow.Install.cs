@@ -208,11 +208,10 @@ namespace PlutoPoint_Installer.Views
         private static void SetOemInfo(ShopDetails shop)
         {
             const string oemRegPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation";
-            const string logoRegData = @"C:\ProgramData\Computer Repair Centre\OEM\computerRepairCentreOEM.bmp";
             const string manufacturerRegData = "Computer Repair Centre";
             using (RegistryKey registryKey = Registry.LocalMachine.CreateSubKey(oemRegPath, writable: true))
             {
-                registryKey.SetValue("Logo", logoRegData, RegistryValueKind.String);
+                registryKey.DeleteValue("Logo", throwOnMissingValue: false);
                 registryKey.SetValue("Manufacturer", manufacturerRegData, RegistryValueKind.String);
                 registryKey.SetValue("SupportHours", shop.Hours, RegistryValueKind.String);
                 registryKey.SetValue("SupportPhone", shop.Phone, RegistryValueKind.String);
@@ -248,10 +247,8 @@ namespace PlutoPoint_Installer.Views
                 return;
 
             string rootDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ComputerRepairCentre");
-            string oemDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Computer Repair Centre", "OEM");
             string appsDir = Path.Combine(rootDir, "apps");
             _appsDir = appsDir;
-            Directory.CreateDirectory(oemDir);
             Directory.CreateDirectory(appsDir);
 
             List<AppDefinition> selectedApps = BuildAppList(appsDir).Where(app => app.Check.IsChecked == true).ToList();
@@ -269,11 +266,8 @@ namespace PlutoPoint_Installer.Views
             if (StopIfCancelled(selectedApps))
                 return;
 
-            if (CrcCheck.IsChecked == true && !await InstallOemInfoAsync(Path.Combine(oemDir, "computerRepairCentreOEM.bmp")))
-            {
-                StopIfCancelled(selectedApps);
-                return;
-            }
+            if (CrcCheck.IsChecked == true)
+                InstallOemInfo();
 
             ApplyTaskbarAlignment();
 
@@ -382,7 +376,7 @@ namespace PlutoPoint_Installer.Views
             StepProgress();
         }
 
-        private async Task<bool> InstallOemInfoAsync(string logoPath)
+        private void InstallOemInfo()
         {
             const string name = "Computer Repair Centre OEM Info";
             AppendLine("📌 Computer Repair Centre OEM information is selected.");
@@ -392,21 +386,13 @@ namespace PlutoPoint_Installer.Views
                 AppendLine("⚠️ No known shop location selected, skipping OEM info.");
                 TrackResult(name, InstallStatus.Skipped);
                 StepProgress();
-                return true;
+                return;
             }
             AppendLine($"📦 Installing {shop.LogName} Computer Repair Centre OEM information...");
             try
             {
-                bool logoDownloaded = await _downloader.DownloadWithRetryAsync(crcOEMURL, logoPath, "the OEM logo", _stop.Token);
                 SetOemInfo(shop);
-                if (!logoDownloaded)
-                    AppendLine("⚠️ OEM information was set, but the logo couldn't be downloaded.");
-                TrackResult(name, logoDownloaded ? InstallStatus.Installed : InstallStatus.Failed);
-            }
-            catch (OperationCanceledException) when (_stop.IsCancellationRequested)
-            {
-                TrackResult(name, InstallStatus.Skipped);
-                return false;
+                TrackResult(name, InstallStatus.Installed);
             }
             catch (Exception ex)
             {
@@ -414,7 +400,6 @@ namespace PlutoPoint_Installer.Views
                 TrackResult(name, InstallStatus.Failed);
             }
             StepProgress();
-            return true;
         }
 
         private void ApplyTaskbarAlignment()

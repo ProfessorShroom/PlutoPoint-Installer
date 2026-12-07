@@ -66,9 +66,7 @@ namespace PlutoPoint_Installer.Views
             return string.IsNullOrWhiteSpace(url) ? null : url;
         }
 
-        private Uri crcOEMURL => new Uri(ResolveUrl("crcOEM", urls.crcOEM));
         private Uri anyDeskURL => new Uri(ResolveUrl("anyDesk", urls.anyDesk));
-        private Uri bingWallpapersURL => new Uri(ResolveUrl("bingWallpapers", urls.bingWallpapers));
         private Uri bitDefenderURL => new Uri(ResolveUrl("bitDefender", urls.bitDefender));
         private Uri discordURL => new Uri(ResolveUrl("discord", urls.discord));
         private Uri googleChromeURL => new Uri(ResolveUrl("googleChrome", urls.googleChrome));
