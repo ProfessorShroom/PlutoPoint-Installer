@@ -35,6 +35,21 @@ Disables sleep and screen timeout while on AC power during the install, then res
 
 #### Latest Update
 
+**Version 9.3.0.0**
+
+- **_9.3.0.0_** Bing Wallpaper is now our own script instead of Microsoft's Bing Wallpaper app. It sets Bing's image of the day at logon and every day at 9am, for every user on the PC.
+- **_9.3.0.0_** Bing Wallpaper leaves the wallpaper alone if the customer picks their own, but takes it back from Windows defaults and Windows Spotlight.
+- **_9.3.0.0_** Microsoft's Bing Wallpaper app is uninstalled when Bing Wallpaper is installed, so the two don't fight over the wallpaper.
+- **_9.3.0.0_** The OEM support website links now go to computerrepaircentre.uk.
+- **_9.3.0.0_** Removed the OEM logo, as Windows 11 no longer shows it. Any logo set by an older version is cleared.
+- **_9.3.0.0_** Removed the Bing Wallpaper app and OEM logo links from Downloads.json.
+
+
+#### Older Updates
+
+<details markdown="1">
+<summary><strong>Version 9.x - The .NET 10 Update</strong></summary>
+
 **Version 9.2.0.0**
 
 - **_9.2.0.0_** Discord, Google Chrome, Mozilla Firefox and Mozilla Thunderbird now have backup download links in Downloads.json, used if the normal download fails.
@@ -42,12 +57,6 @@ Disables sleep and screen timeout while on AC power during the install, then res
 - **_9.2.0.0_** NanaZip now downloads the latest release from GitHub, and only uses the link in Downloads.json as a backup.
 - **_9.2.0.0_** All backup download links in Downloads.json are now grouped under "fallback", with ARM64 ones under "fallback" > "arm64".
 - **_9.2.0.0_** Removed the old SHA-256 Passwords.json and IPs.json. PasswordsV2.json and IPsV2.json are now called Passwords.json and IPs.json.
-
-
-#### Older Updates
-
-<details markdown="1">
-<summary><strong>Version 9.x - The .NET 10 Update</strong></summary>
 
 **Version 9.1.0.0**
 
