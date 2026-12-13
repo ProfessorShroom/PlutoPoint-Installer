@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4.3.0
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
 
@@ -77,8 +77,15 @@ jobs:
           }
           Copy-Item -Path $exeBeta -Destination "staging\Computer.Repair.Centre.Launcher.Beta.exe" -Force
 
+      - name: Create app token
+        id: appToken
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
       - name: Create Versioned Release
-        uses: softprops/action-gh-release@v2.1.0
+        uses: softprops/action-gh-release@v3
         with:
           name: "Computer Repair Centre Launcher ${{ steps.version.outputs.version }}"
           files: |
@@ -87,10 +94,10 @@ jobs:
           body_path: ${{ steps.notes.outputs.found == 'true' && 'launcher-notes.md' || '' }}
           make_latest: false
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ steps.appToken.outputs.token }}
 
       - name: Update Floating Latest Pointer
-        uses: softprops/action-gh-release@v2.1.0
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: launcher-latest
           name: "Computer Repair Centre Launcher Latest"
@@ -99,7 +106,7 @@ jobs:
             staging/Computer.Repair.Centre.Launcher.Beta.exe
           make_latest: false
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ steps.appToken.outputs.token }}
 
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -109,10 +116,18 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Create app token
+        id: appToken
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
       - name: Checkout main
         uses: actions/checkout@v7
         with:
           ref: main
+          token: ${{ steps.appToken.outputs.token }}
 
       - name: Set launcher version in update feeds
         shell: bash
@@ -126,9 +141,13 @@ jobs:
 
       - name: Commit and push
         shell: bash
+        env:
+          GH_TOKEN: ${{ steps.appToken.outputs.token }}
         run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          slug="${{ steps.appToken.outputs.app-slug }}"
+          botId="$(gh api "/users/${slug}[bot]" --jq .id)"
+          git config user.name "${slug}[bot]"
+          git config user.email "${botId}+${slug}[bot]@users.noreply.github.com"
           git add update.xml updateBeta.xml
           git diff --staged --quiet && exit 0
           git commit -m "Launcher v${{ needs.build.outputs.version }}"

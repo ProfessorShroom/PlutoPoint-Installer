@@ -26,11 +26,20 @@ jobs:
     runs-on: windows-latest
 
     steps:
+      - name: Create app token
+        id: appToken
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          token: ${{ steps.appToken.outputs.token }}
 
       - name: Setup .NET 10
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
 
@@ -55,6 +64,8 @@ jobs:
         if: steps.version.outputs.beta != 'true'
         id: commit
         shell: bash
+        env:
+          GH_TOKEN: ${{ steps.appToken.outputs.token }}
         run: |
           git add images/installer.png
           if git diff --cached --quiet; then
@@ -62,8 +73,10 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          slug="${{ steps.appToken.outputs.app-slug }}"
+          botId="$(gh api "/users/${slug}[bot]" --jq .id)"
+          git config user.name "${slug}[bot]"
+          git config user.email "${botId}+${slug}[bot]@users.noreply.github.com"
           git commit -m "Update installer screenshot"
           for attempt in 1 2 3 4 5; do
             git pull --rebase --autostash origin main && git push origin main && break
@@ -72,11 +85,21 @@ jobs:
           done
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
+      - name: Create website token
+        if: steps.commit.outputs.changed == 'true'
+        id: websiteToken
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ProfessorShroom
+          repositories: professorshroom.com
+
       - name: Notify website
         if: steps.commit.outputs.changed == 'true'
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.WEBSITE_DISPATCH_TOKEN }}
+          GH_TOKEN: ${{ steps.websiteToken.outputs.token }}
         run: |
           gh api repos/ProfessorShroom/professorshroom.com/dispatches \
             -f event_type=readme-updated \

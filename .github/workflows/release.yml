@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
 
@@ -98,8 +98,15 @@ jobs:
               exit 1
           }
 
+      - name: Create app token
+        id: appToken
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
       - name: Create Versioned Release
-        uses: softprops/action-gh-release@v2.1.0
+        uses: softprops/action-gh-release@v3
         with:
           name: "Computer Repair Centre Installer ${{ github.ref_name }}${{ steps.channel.outputs.beta == 'true' && ' Beta' || '' }}"
           files: staging/Computer-Repair-Centre-Installer.exe
@@ -108,15 +115,15 @@ jobs:
           prerelease: ${{ steps.channel.outputs.beta == 'true' }}
           make_latest: ${{ steps.newest.outputs.newest == 'true' && 'true' || 'false' }}
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ steps.appToken.outputs.token }}
 
       - name: Update Floating Latest Pointer
         if: ${{ steps.newest.outputs.newest == 'true' }}
-        uses: softprops/action-gh-release@v2.1.0
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: installer-latest
           name: "Computer Repair Centre Installer Latest"
           files: staging/Computer-Repair-Centre-Installer.exe
           make_latest: false
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ steps.appToken.outputs.token }}
