@@ -1,0 +1,170 @@
+name: Update README and Screenshots
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "CHANGELOG.md"
+      - "Tools/readme_changelog.py"
+      - "Views/**"
+      - "UI/**"
+      - "App.axaml"
+      - "Resources/**"
+      - "PlutoPoint Installer.csproj"
+      - "Properties/AssemblyInfo.cs"
+      - "Tools/Screenshot/**"
+      - ".github/workflows/update-repo-files.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-repo-files
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      changelog: ${{ steps.paths.outputs.changelog }}
+      screenshots: ${{ steps.paths.outputs.screenshots }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Work out what changed
+        id: paths
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" != "push" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "Running everything."
+            printf 'changelog=true\nscreenshots=true\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+          echo "$files"
+          has() { if echo "$files" | grep -qE "$1"; then echo true; else echo false; fi; }
+          {
+            echo "changelog=$(has '^(CHANGELOG\.md|Tools/readme_changelog\.py|\.github/workflows/update-repo-files\.yml)$')"
+            echo "screenshots=$(has '^(Views/|UI/|App\.axaml$|Resources/|PlutoPoint Installer\.csproj$|Properties/AssemblyInfo\.cs$|Tools/Screenshot/|\.github/workflows/update-repo-files\.yml$)')"
+          } >> "$GITHUB_OUTPUT"
+
+  readme:
+    needs: changes
+    if: needs.changes.outputs.changelog == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Update README changelog
+        run: python3 Tools/readme_changelog.py
+
+      - name: Upload README
+        uses: actions/upload-artifact@v7
+        with:
+          name: readme
+          path: README.md
+          if-no-files-found: error
+
+  screenshots:
+    needs: changes
+    if: needs.changes.outputs.screenshots == 'true'
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check for beta build
+        id: version
+        shell: bash
+        run: |
+          version=$(sed -n 's/.*AssemblyInformationalVersion("\([^"]*\)").*/\1/p' Properties/AssemblyInfo.cs)
+          echo "Version: $version"
+          if [[ "$version" =~ b[0-9]+$ ]]; then
+            echo "Beta build - skipping screenshot."
+            echo "beta=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "beta=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup .NET 10
+        if: steps.version.outputs.beta != 'true'
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Render screenshot
+        if: steps.version.outputs.beta != 'true'
+        run: dotnet run --project Tools/Screenshot/Screenshot.csproj --configuration Debug -- images/installer.png
+
+      - name: Upload screenshots
+        if: steps.version.outputs.beta != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: |
+            images/installer.png
+          if-no-files-found: error
+
+  commit:
+    needs: [readme, screenshots]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && (needs.readme.result == 'success' || needs.screenshots.result == 'success') }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Create app token
+        id: appToken
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          token: ${{ steps.appToken.outputs.token }}
+
+      - name: Download changed files
+        uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/changed
+
+      - name: Commit everything in one go
+        env:
+          GH_TOKEN: ${{ steps.appToken.outputs.token }}
+          CHANGED: ${{ runner.temp }}/changed
+        run: |
+          parts=()
+          if [ -d "$CHANGED/readme" ]; then
+            cp -a "$CHANGED/readme/README.md" README.md
+            git add README.md
+            git diff --cached --quiet || parts+=("README changelog")
+          fi
+          if [ -d "$CHANGED/screenshots" ]; then
+            cp -a "$CHANGED/screenshots/." images/
+            before=$(git diff --cached --name-only | wc -l)
+            git add images/installer.png
+            [ "$(git diff --cached --name-only | wc -l)" -gt "$before" ] && parts+=("installer screenshot")
+          fi
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          message="Update $(IFS=,; echo "${parts[*]}" | sed 's/,/ and /')"
+          slug="${{ steps.appToken.outputs.app-slug }}"
+          botId="$(gh api "/users/${slug}[bot]" --jq .id)"
+          git config user.name "${slug}[bot]"
+          git config user.email "${botId}+${slug}[bot]@users.noreply.github.com"
+          git commit -m "$message"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main && git push origin main && break
+            [ "$attempt" -lt 5 ] || exit 1
+            sleep 5
+          done
