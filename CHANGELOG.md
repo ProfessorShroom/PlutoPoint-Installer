@@ -3,12 +3,12 @@
 ## 9.3.0.2
 
 ### Fixed
-- Releases now use ProfessorShroom[bot] as they should.
+- Releases now use [ProfessorShroom[bot]](https://github.com/apps/professorshroom) as they should.
 
 ## 9.3.0.1
 
 ### Changed
-- Workflow changes, now uses ProfessorShroom[bot].
+- Workflow changes, now uses [ProfessorShroom[bot]](https://github.com/apps/professorshroom).
 
 ## 9.3.0.0
 
