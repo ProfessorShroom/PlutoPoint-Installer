@@ -37,8 +37,8 @@ Disables sleep and screen timeout while on AC power during the install, then res
 
 **Version 9.3.0.2 / 9.3.0.1 / 9.3.0.0**
 
-- **_9.3.0.2_** Releases now use ProfessorShroom[bot] as they should.
-- **_9.3.0.1_** Workflow changes, now uses ProfessorShroom[bot].
+- **_9.3.0.2_** Releases now use [ProfessorShroom[bot]](https://github.com/apps/professorshroom) as they should.
+- **_9.3.0.1_** Workflow changes, now uses [ProfessorShroom[bot]](https://github.com/apps/professorshroom).
 - **_9.3.0.0_** Bing Wallpaper is now our own script instead of Microsoft's Bing Wallpaper app. It sets Bing's image of the day at logon and every day at 9am, for every user on the PC.
 - **_9.3.0.0_** Bing Wallpaper leaves the wallpaper alone if the customer picks their own, but takes it back from Windows defaults and Windows Spotlight.
 - **_9.3.0.0_** Microsoft's Bing Wallpaper app is uninstalled when Bing Wallpaper is installed, so the two don't fight over the wallpaper.
