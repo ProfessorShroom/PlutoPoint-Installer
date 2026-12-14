@@ -5,6 +5,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
+// Copyright © Charlie Howard 2016-2026 All rights reserved
+
 namespace PlutoPoint_Launcher.Services;
 
 public sealed record InstallerRelease(string Tag, Version Version, int Beta, Uri DownloadUrl)

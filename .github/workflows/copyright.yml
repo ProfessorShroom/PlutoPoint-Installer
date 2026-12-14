@@ -45,9 +45,9 @@ jobs:
           fi
 
           # 3. C# source files: updates // Copyright ... header comments
-          find . -type f -name "*.cs" \
+          find . -type f \( -name "*.cs" -o -name "*.axaml" -o -name "*.py" \) \
             -not -path "./.git/*" \
-            -exec sed -i -E "s#//\s*Copyright © Charlie Howard $START_YEAR(-[0-9]{4})? All rights reserved\.?#// Copyright © Charlie Howard $RANGE All rights reserved#g" {} +
+            -exec sed -i -E "s#Copyright © Charlie Howard $START_YEAR(-[0-9]{4})? All rights reserved\.?#Copyright © Charlie Howard $RANGE All rights reserved#g" {} +
 
       - name: Commit and push changes
         env:

@@ -1,3 +1,5 @@
+# Copyright © Charlie Howard 2016-2026 All rights reserved
+
 import getpass
 import hashlib
 import secrets

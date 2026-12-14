@@ -1,3 +1,4 @@
+<!-- Copyright © Charlie Howard 2016-2026 All rights reserved -->
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="PlutoPoint_Launcher.App"

@@ -5,7 +5,7 @@ VisualStudioVersion = 17.9.34728.123
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PlutoPoint Installer", "PlutoPoint Installer.csproj", "{BE5F5489-1412-42DA-8D0C-4022FDCB8446}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PlutoPointLauncher", "LauncherBeta\PlutoPointLauncher.csproj", "{ECFCC738-3F8D-4034-824F-DBC0A4837749}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PlutoPointLauncher", "Launcher\PlutoPointLauncher.csproj", "{ECFCC738-3F8D-4034-824F-DBC0A4837749}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
