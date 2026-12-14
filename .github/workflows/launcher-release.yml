@@ -93,8 +93,7 @@ jobs:
             staging/Computer.Repair.Centre.Launcher.Beta.exe
           body_path: ${{ steps.notes.outputs.found == 'true' && 'launcher-notes.md' || '' }}
           make_latest: false
-        env:
-          GITHUB_TOKEN: ${{ steps.appToken.outputs.token }}
+          token: ${{ steps.appToken.outputs.token }}
 
       - name: Update Floating Latest Pointer
         uses: softprops/action-gh-release@v3
@@ -105,8 +104,7 @@ jobs:
             staging/Computer.Repair.Centre.Launcher.exe
             staging/Computer.Repair.Centre.Launcher.Beta.exe
           make_latest: false
-        env:
-          GITHUB_TOKEN: ${{ steps.appToken.outputs.token }}
+          token: ${{ steps.appToken.outputs.token }}
 
     outputs:
       version: ${{ steps.version.outputs.version }}

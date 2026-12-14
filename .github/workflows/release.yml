@@ -114,8 +114,7 @@ jobs:
           generate_release_notes: ${{ steps.notes.outputs.found != 'true' }}
           prerelease: ${{ steps.channel.outputs.beta == 'true' }}
           make_latest: ${{ steps.newest.outputs.newest == 'true' && 'true' || 'false' }}
-        env:
-          GITHUB_TOKEN: ${{ steps.appToken.outputs.token }}
+          token: ${{ steps.appToken.outputs.token }}
 
       - name: Update Floating Latest Pointer
         if: ${{ steps.newest.outputs.newest == 'true' }}
@@ -125,5 +124,4 @@ jobs:
           name: "Computer Repair Centre Installer Latest"
           files: staging/Computer-Repair-Centre-Installer.exe
           make_latest: false
-        env:
-          GITHUB_TOKEN: ${{ steps.appToken.outputs.token }}
+          token: ${{ steps.appToken.outputs.token }}
