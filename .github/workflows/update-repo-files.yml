@@ -136,10 +136,20 @@ jobs:
         with:
           token: ${{ steps.appToken.outputs.token }}
 
-      - name: Download changed files
+      - name: Download README changes
+        if: needs.readme.result == 'success'
         uses: actions/download-artifact@v8
         with:
-          path: ${{ runner.temp }}/changed
+          name: readme
+          path: ${{ runner.temp }}/changed/readme
+
+      - name: Download screenshots
+        if: needs.screenshots.result == 'success'
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/changed/screenshots
 
       - name: Commit everything in one go
         env:
