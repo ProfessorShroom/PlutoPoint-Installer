@@ -35,6 +35,21 @@ Disables sleep and screen timeout while on AC power during the install, then res
 
 #### Latest Update
 
+**Version 9.4.0.0**
+
+- **_9.4.0.0_** **Retry failed** button. If any apps fail, it appears next to Install and tries just those apps again, without redoing everything else. The summary is updated with the new results, and a ticked restart or shutdown goes ahead once nothing is left failed.
+- **_9.4.0.0_** If something fails, the restart or shutdown at the end is cancelled, so you can see the summary and retry. The last line of the log also says how many failed.
+- **_9.4.0.0_** A wrong password now lets you try again instead of closing the installer. Pressing Enter submits the password, and the password box is ready to type in straight away.
+- **_9.4.0.0_** winget now has 10 minutes to install each app instead of 3. On a slow connection, big apps like LibreOffice could be stopped partway through, and the direct download could then clash with an install that was still running.
+- **_9.4.0.0_** Every MSI installer now runs with /norestart, so none of them can restart the computer partway through. Before, only LibreOffice did.
+- **_9.4.0.0_** NanaZip now installs if the Windows username has an apostrophe in it.
+
+
+#### Older Updates
+
+<details markdown="1">
+<summary><strong>Version 9.x - The .NET 10 Update</strong></summary>
+
 **Version 9.3.0.2 / 9.3.0.1 / 9.3.0.0**
 
 - **_9.3.0.2_** Releases now use [ProfessorShroom[bot]](https://github.com/apps/professorshroom) as they should.
@@ -45,12 +60,6 @@ Disables sleep and screen timeout while on AC power during the install, then res
 - **_9.3.0.0_** The OEM support website links now go to computerrepaircentre.uk.
 - **_9.3.0.0_** Removed the OEM logo, as Windows 11 no longer shows it. Any logo set by an older version is cleared.
 - **_9.3.0.0_** Removed the Bing Wallpaper app and OEM logo links from Downloads.json.
-
-
-#### Older Updates
-
-<details markdown="1">
-<summary><strong>Version 9.x - The .NET 10 Update</strong></summary>
 
 **Version 9.2.0.0**
 
