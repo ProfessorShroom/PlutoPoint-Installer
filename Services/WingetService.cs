@@ -8,6 +8,8 @@ namespace PlutoPoint_Installer.Services
 {
     public sealed class WingetService
     {
+        private static readonly TimeSpan InstallTimeout = TimeSpan.FromMinutes(10);
+
         private readonly Action<string> _log;
         private Task<bool>? _availability;
 
@@ -48,11 +50,11 @@ namespace PlutoPoint_Installer.Services
             _log($"🔄 Attempting winget install of {label}...");
             InstallerResult result = await ProcessRunner.RunInstallerAsync("winget",
                 $"install -e --id \"{packageId}\" --silent --disable-interactivity --accept-package-agreements --accept-source-agreements",
-                TimeSpan.FromMinutes(3), _log, kill: kill);
+                InstallTimeout, _log, kill: kill);
             kill.ThrowIfCancellationRequested();
             if (result.End == InstallerEnd.TimedOut)
             {
-                _log($"⚠️ winget install of {label} timed out after 3 minutes and was terminated, falling back to direct download.");
+                _log($"⚠️ winget install of {label} timed out after {InstallTimeout.TotalMinutes:0} minutes and was terminated, falling back to direct download.");
                 return false;
             }
             bool confirmed = (isInstalled != null && await Task.Run(isInstalled)) || await IsInstalledAsync(packageId);

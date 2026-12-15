@@ -147,6 +147,17 @@ namespace PlutoPoint_Installer.Tests
         }
     }
 
+    public class InstallerCommandTests
+    {
+        [Theory]
+        [InlineData("/tmp/app.msi", "", "msiexec", "/package \"/tmp/app.msi\" /passive /norestart")]
+        [InlineData("/tmp/app.MSI", "X=1", "msiexec", "/package \"/tmp/app.MSI\" /passive /norestart X=1")]
+        [InlineData("/tmp/app.exe", "/S", "/tmp/app.exe", "/S")]
+        [InlineData("/tmp/O'Brien/a.msixbundle", "", "powershell", "-NoProfile -NonInteractive -Command Add-AppxPackage -Path '/tmp/O''Brien/a.msixbundle'")]
+        public void Command(string path, string arguments, string file, string expected) =>
+            Assert.Equal((file, expected), InstallerCommand.For(path, arguments));
+    }
+
     public class ProcessTests
     {
         private static readonly (string File, string Args) Sleep = OperatingSystem.IsWindows() ? ("ping", "-n 30 127.0.0.1") : ("sleep", "30");

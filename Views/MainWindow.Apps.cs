@@ -123,7 +123,6 @@ namespace PlutoPoint_Installer.Views
                     InstallerFileName = "libreOffice.msi",
                     Download = path => _vendorDownloads.LibreOfficeAsync(path, libreOfficeFallbackURL, _downloadStop.Token),
                     WingetId = "TheDocumentFoundation.LibreOffice",
-                    Arguments = "/norestart",
                     SkipReason = () => Office2024Check.IsChecked == true
                         ? "Microsoft Office 2024 is selected, so LibreOffice won't be installed."
                         : null,
@@ -377,20 +376,8 @@ namespace PlutoPoint_Installer.Views
             return installed;
         }
 
-        private static (string FileName, string Arguments) GetInstallerCommand(AppDefinition app, string installerPath)
-        {
-            switch (Path.GetExtension(installerPath).ToLowerInvariant())
-            {
-                case ".msi":
-                    return ("msiexec", $"/package \"{installerPath}\" /passive {app.Arguments}".TrimEnd());
-                case ".msixbundle":
-                    return ("powershell", $"-NoProfile -NonInteractive -Command Add-AppxPackage -Path '{installerPath}'");
-                case ".ps1":
-                    return ("powershell", $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{installerPath}\" {app.Arguments}".TrimEnd());
-                default:
-                    return (installerPath, app.Arguments);
-            }
-        }
+        private static (string FileName, string Arguments) GetInstallerCommand(AppDefinition app, string installerPath) =>
+            InstallerCommand.For(installerPath, app.Arguments);
 
         private static async Task<bool?> WriteBingWallpaperScriptAsync(string path)
         {

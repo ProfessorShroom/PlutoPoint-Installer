@@ -38,6 +38,9 @@ namespace PlutoPoint_Installer.Views
         }
 
         private List<(string Name, InstallStatus Status)>? installResults;
+        private readonly HashSet<string> _failedApps = new HashSet<string>();
+        private const string PinAppsResult = "Pin Apps to Taskbar";
+        private bool _fullRunFinished;
         private bool _installRunning;
         private bool _installerActive;
         private AfterStop _afterStop = AfterStop.None;
@@ -118,7 +121,11 @@ namespace PlutoPoint_Installer.Views
             return true;
         }
 
-        private async void InstallButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e)
+        private async void InstallButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e) => await StartInstallAsync(retry: false);
+
+        private async void RetryButton_Click(object sender, Avalonia.Interactivity.RoutedEventArgs e) => await StartInstallAsync(retry: true);
+
+        private async Task StartInstallAsync(bool retry)
         {
             if (_installRunning)
                 return;
@@ -132,11 +139,12 @@ namespace PlutoPoint_Installer.Views
             _installerActive = false;
             InstallButton.IsEnabled = false;
             InstallButton.IsVisible = false;
+            RetryButton.IsVisible = false;
             UpdateCancelButton();
             CancelInstallButton.IsVisible = true;
             try
             {
-                await RunInstallAsync();
+                await RunInstallAsync(retry);
             }
             catch (Exception ex)
             {
@@ -151,6 +159,7 @@ namespace PlutoPoint_Installer.Views
                 CancelInstallButton.IsVisible = false;
                 InstallButton.IsVisible = true;
                 InstallButton.IsEnabled = true;
+                RetryButton.IsVisible = _fullRunFinished && _failedApps.Count > 0;
                 _installRunning = false;
             }
             if (_afterStop == AfterStop.Restart)
@@ -219,11 +228,25 @@ namespace PlutoPoint_Installer.Views
             }
         }
 
-        private async Task RunInstallAsync()
+        private async Task RunInstallAsync(bool retry)
         {
-            installResults = new List<(string, InstallStatus)>();
-            if (!await PassesPasswordGateAsync())
-                return;
+            var retryApps = new HashSet<string>(_failedApps);
+            if (retry && installResults != null)
+            {
+                AppendLine("");
+                AppendLine($"🔁 Retrying {string.Join(", ", retryApps)}...");
+                installResults.RemoveAll(r => r.Name == PinAppsResult || (r.Status is InstallStatus.Failed or InstallStatus.Skipped && retryApps.Contains(r.Name)));
+                InstalledApps.Invalidate();
+            }
+            else
+            {
+                retry = false;
+                _fullRunFinished = false;
+                _failedApps.Clear();
+                installResults = new List<(string, InstallStatus)>();
+                if (!await PassesPasswordGateAsync())
+                    return;
+            }
 
             if (!_initialiseUrlsTask.IsCompleted)
                 AppendLine("⏳ Waiting for the download links to load...");
@@ -251,25 +274,30 @@ namespace PlutoPoint_Installer.Views
             _appsDir = appsDir;
             Directory.CreateDirectory(appsDir);
 
-            List<AppDefinition> selectedApps = BuildAppList(appsDir).Where(app => app.Check.IsChecked == true).ToList();
-            IReadOnlyList<WindowsTweak> tweaks = WindowsTweaks.ForBuild(_windowsBuild ?? 0);
+            List<AppDefinition> selectedApps = BuildAppList(appsDir)
+                .Where(app => retry ? retryApps.Contains(app.Name) : app.Check.IsChecked == true).ToList();
+            IReadOnlyList<WindowsTweak> tweaks = retry ? Array.Empty<WindowsTweak>() : WindowsTweaks.ForBuild(_windowsBuild ?? 0);
 
             InstallProgressBar.Value = 0;
             InstallProgressBar.Maximum = selectedApps.Count * 2 + tweaks.Count
                 + (PowerCheck.IsChecked == true ? 1 : 2)
-                + new[] { CrcCheck, TaskbarCheck, PinAppsCheck }.Count(c => c.IsChecked == true)
+                + (retry ? new[] { PinAppsCheck } : new[] { CrcCheck, TaskbarCheck, PinAppsCheck }).Count(c => c.IsChecked == true)
                 + 1;
 
-            LogDetectedSelections();
+            if (!retry)
+                LogDetectedSelections();
             await ApplyPowerOptionsAsync();
 
             if (StopIfCancelled(selectedApps))
                 return;
 
-            if (CrcCheck.IsChecked == true)
-                InstallOemInfo();
+            if (!retry)
+            {
+                if (CrcCheck.IsChecked == true)
+                    InstallOemInfo();
 
-            ApplyTaskbarAlignment();
+                ApplyTaskbarAlignment();
+            }
 
             for (int i = 0; i < selectedApps.Count; i++)
             {
@@ -292,6 +320,10 @@ namespace PlutoPoint_Installer.Views
                     AppendLine($"❌ {app.Name} error: {ex.Message}");
                     TrackResult(app.Name, InstallStatus.Failed);
                 }
+                if (installResults.Any(r => r.Name == app.Name && r.Status == InstallStatus.Failed))
+                    _failedApps.Add(app.Name);
+                else
+                    _failedApps.Remove(app.Name);
                 app.AfterInstall?.Invoke();
             }
 
@@ -306,7 +338,8 @@ namespace PlutoPoint_Installer.Views
             }
 
             PinApps();
-            ApplyWindowsTweaks(tweaks);
+            if (!retry)
+                ApplyWindowsTweaks(tweaks);
 
             if (_power.RestorePending)
             {
@@ -315,19 +348,26 @@ namespace PlutoPoint_Installer.Views
             }
 
             await CleanUpAsync(appsDir);
-            EmptyRecycleBin();
+            if (!retry)
+                EmptyRecycleBin();
+            _fullRunFinished = true;
 
             if (StopIfCancelled())
                 return;
 
             _themeManager.PlayEventSound();
 
-            if (RestartCheck.IsChecked == true)
+            int failed = installResults.Count(r => r.Status == InstallStatus.Failed);
+            if (failed > 0 && (RestartCheck.IsChecked == true || ShutdownCheck.IsChecked == true))
+            {
+                AppendLine($"⚠️ The {(RestartCheck.IsChecked == true ? "restart" : "shutdown")} was cancelled because something failed. Check the summary below{(_failedApps.Count > 0 ? ", then press Retry failed to try those apps again" : "")}.");
+            }
+            else if (RestartCheck.IsChecked == true)
             {
                 ScheduleShutdown("/r");
                 AppendLine("🔄 System will restart in 60 seconds. If you need to cancel this press the close button.");
             }
-            if (ShutdownCheck.IsChecked == true)
+            else if (ShutdownCheck.IsChecked == true)
             {
                 ScheduleShutdown("/s");
                 AppendLine("⏻ System will shutdown in 60 seconds. If you need to cancel this press the close button.");
@@ -335,7 +375,9 @@ namespace PlutoPoint_Installer.Views
 
             InstallProgressBar.Value = InstallProgressBar.Maximum;
             AppendInstallSummary();
-            AppendLine("✅ The installation has completed.");
+            AppendLine(failed == 0
+                ? "✅ The installation has completed."
+                : $"⚠️ The installation has finished, but {failed} failed.");
         }
 
         private void ScheduleShutdown(string mode)
@@ -457,12 +499,12 @@ namespace PlutoPoint_Installer.Views
             try
             {
                 new TaskbarLayout(AppendLine).Apply(pins);
-                TrackResult("Pin Apps to Taskbar", InstallStatus.Applied);
+                TrackResult(PinAppsResult, InstallStatus.Applied);
             }
             catch (Exception ex)
             {
                 AppendLine("❌ Failed to set taskbar layout: " + ex.Message);
-                TrackResult("Pin Apps to Taskbar", InstallStatus.Failed);
+                TrackResult(PinAppsResult, InstallStatus.Failed);
             }
             StepProgress();
         }

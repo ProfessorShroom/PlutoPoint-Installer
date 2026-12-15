@@ -1,5 +1,19 @@
 # Changelog
 
+## 9.4.0.0
+
+### Added
+- **Retry failed** button. If any apps fail, it appears next to Install and tries just those apps again, without redoing everything else. The summary is updated with the new results, and a ticked restart or shutdown goes ahead once nothing is left failed.
+
+### Changed
+- If something fails, the restart or shutdown at the end is cancelled, so you can see the summary and retry. The last line of the log also says how many failed.
+- A wrong password now lets you try again instead of closing the installer. Pressing Enter submits the password, and the password box is ready to type in straight away.
+- winget now has 10 minutes to install each app instead of 3. On a slow connection, big apps like LibreOffice could be stopped partway through, and the direct download could then clash with an install that was still running.
+
+### Fixed
+- Every MSI installer now runs with /norestart, so none of them can restart the computer partway through. Before, only LibreOffice did.
+- NanaZip now installs if the Windows username has an apostrophe in it.
+
 ## 9.3.0.2
 
 ### Fixed

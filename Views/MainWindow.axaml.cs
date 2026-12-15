@@ -95,7 +95,7 @@ namespace PlutoPoint_Installer.Views
             _winget = new WingetService(AppendLine);
             ApplyBetaBranding();
             WireCheckboxMutualExclusion();
-            foreach (Button button in new[] { InstallButton, CancelInstallButton, RestartButton, CloseButton })
+            foreach (Button button in new[] { InstallButton, CancelInstallButton, RetryButton, RestartButton, CloseButton })
             {
                 button.PointerEntered += (s, e) => AudioEffects.PlayHoverPop();
                 button.Click += (s, e) => AudioEffects.PlayClickChime();
@@ -134,6 +134,8 @@ namespace PlutoPoint_Installer.Views
                     InstallButton.Foreground = foreBrush;
                     CancelInstallButton.Background = backBrush;
                     CancelInstallButton.Foreground = foreBrush;
+                    RetryButton.Background = backBrush;
+                    RetryButton.Foreground = foreBrush;
                     RestartButton.Background = backBrush;
                     RestartButton.Foreground = foreBrush;
                     CloseButton.Background = backBrush;
@@ -472,17 +474,16 @@ namespace PlutoPoint_Installer.Views
                 return false;
             }
 
-            var dialog = new PasswordDialog();
-            bool? result = await dialog.ShowDialog<bool?>(this);
-            if (result == true)
+            bool incorrect = false;
+            while (true)
             {
-                if (!await RemoteData.IsPasswordAllowedAsync(dialog.EnteredPassword ?? "", hashes))
-                {
-                    AppendLine("❌ Incorrect password. Exiting.");
-                    _afterStop = AfterStop.Close;
-                    return false;
-                }
-                return true;
+                var dialog = new PasswordDialog(incorrect);
+                if (await dialog.ShowDialog<bool?>(this) != true)
+                    break;
+                if (await RemoteData.IsPasswordAllowedAsync(dialog.EnteredPassword ?? "", hashes))
+                    return true;
+                AppendLine("❌ Incorrect password, please try again.");
+                incorrect = true;
             }
 
             AppendLine("❌ Password required. Exiting installer.");

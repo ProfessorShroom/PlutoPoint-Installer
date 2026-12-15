@@ -12,7 +12,7 @@ namespace PlutoPoint_Installer.Views
 
         private readonly TextBox _txtPassword;
 
-        public PasswordDialog()
+        public PasswordDialog(bool incorrect = false)
         {
             Title = "Password Required.";
             Width = 320;
@@ -22,7 +22,9 @@ namespace PlutoPoint_Installer.Views
 
             var passwordText = new TextBlock
             {
-                Text = "The installer is not being run from a known location, please enter password to continue.",
+                Text = incorrect
+                    ? "That password is incorrect, please try again. Close this window to exit."
+                    : "The installer is not being run from a known location, please enter password to continue.",
                 Foreground = Brushes.Red,
                 TextWrapping = Avalonia.Media.TextWrapping.Wrap,
                 Margin = new Avalonia.Thickness(10, 10, 10, 0)
@@ -39,7 +41,7 @@ namespace PlutoPoint_Installer.Views
             passwordRow.Children.Add(lbl);
             passwordRow.Children.Add(_txtPassword);
 
-            var btnOK = new Button { Content = "OK", Width = 80, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Avalonia.Thickness(0, 16, 10, 0) };
+            var btnOK = new Button { Content = "OK", IsDefault = true, Width = 80, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Avalonia.Thickness(0, 16, 10, 0) };
             btnOK.Click += (_, _) =>
             {
                 EnteredPassword = _txtPassword.Text;
@@ -52,6 +54,7 @@ namespace PlutoPoint_Installer.Views
             root.Children.Add(btnOK);
 
             Content = root;
+            Opened += (_, _) => _txtPassword.Focus();
         }
     }
 }

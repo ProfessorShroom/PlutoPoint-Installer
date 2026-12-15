@@ -183,27 +183,31 @@
                    Minimum="0" Maximum="1" Value="0"
                    Margin="0,0,0,12" />
 
-      <Grid Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+      <Grid Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto">
         <Button x:Name="InstallButton" Grid.Column="0" Content="Install" Width="140" Height="40"
                 Theme="{StaticResource RoundedAccentButtonTheme}" Click="InstallButton_Click" />
         <Button x:Name="CancelInstallButton" Grid.Column="0" Content="Cancel" Width="140" Height="40"
                 Theme="{StaticResource RoundedAccentButtonTheme}" Click="CancelInstallButton_Click"
                 IsVisible="False" />
-        <Button x:Name="RestartButton" Grid.Column="1" Content="Restart"
+        <Button x:Name="RetryButton" Grid.Column="1" Content="Retry failed"
+                Theme="{StaticResource RoundedAccentButtonTheme}" Click="RetryButton_Click"
+                Margin="8,0,0,0" IsVisible="False"
+                ToolTip.Tip="Try the apps that failed again, without redoing everything else" />
+        <Button x:Name="RestartButton" Grid.Column="2" Content="Restart"
                 Theme="{StaticResource RoundedAccentButtonTheme}" Click="RestartButton_Click"
                 Margin="8,0,0,0" />
 
-        <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0" Foreground="White">
+        <TextBlock Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0" Foreground="White">
           <Run x:Name="OsLabel" Text="🪟 Detecting OS..." />
           <InlineUIContainer><Border Width="16" /></InlineUIContainer>
           <Run x:Name="LocationLabel" Text="📍 Detecting location..." />
         </TextBlock>
 
-        <Button x:Name="CloseButton" Grid.Column="3" Content="Close"
+        <Button x:Name="CloseButton" Grid.Column="4" Content="Close"
                 Theme="{StaticResource RoundedAccentButtonTheme}" Click="CloseButton_Click"
                 Margin="0,0,16,0" />
 
-        <TextBlock x:Name="VersionLabel" Grid.Column="4" Text="Version"
+        <TextBlock x:Name="VersionLabel" Grid.Column="5" Text="Version"
                    Foreground="White" VerticalAlignment="Center"
                    Cursor="Hand" PointerPressed="VersionLabel_PointerPressed" TextDecorations="Underline" />
       </Grid>
