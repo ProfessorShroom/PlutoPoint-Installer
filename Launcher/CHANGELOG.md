@@ -1,5 +1,10 @@
 # Launcher Changelog
 
+## 2026.12.16.0
+
+### Changed
+- New darker blue-to-purple gradient background, matching the installer.
+
 ## 2026.11.24.0
 
 ### Added

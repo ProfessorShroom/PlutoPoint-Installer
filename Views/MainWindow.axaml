@@ -9,8 +9,8 @@
 
   <Window.Background>
     <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-      <GradientStop Offset="0" Color="#1EC8FF" />
-      <GradientStop Offset="1" Color="#8C00FF" />
+      <GradientStop Offset="0" Color="#185CAA" />
+      <GradientStop Offset="1" Color="#4A168C" />
     </LinearGradientBrush>
   </Window.Background>
 
@@ -27,8 +27,8 @@
                FontFamily="avares://Computer Repair Centre Installer/Resources/fonts/neoTechBold.otf#NeoTech">
             <Run.Foreground>
               <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                <GradientStop Offset="0" Color="#0A74D6" />
-                <GradientStop Offset="1" Color="#0040C8" />
+                <GradientStop Offset="0" Color="#7FE3FF" />
+                <GradientStop Offset="1" Color="#C4D4FF" />
               </LinearGradientBrush>
             </Run.Foreground>
           </Run><Run x:Name="TitleSuffixRun" Text=" Installer" />

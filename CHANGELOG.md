@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.4.1.0
+
+### Changed
+- New darker blue-to-purple gradient background, matching [professorshroom.com](https://professorshroom.com).
+- "Computer Repair Centre" in the title is now light blue, so it stays readable on the new background. Holiday and birthday colours haven't changed.
+
 ## 9.4.0.0
 
 ### Added
