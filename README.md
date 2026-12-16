@@ -35,6 +35,17 @@ Disables sleep and screen timeout while on AC power during the install, then res
 
 #### Latest Update
 
+**Version 9.4.1.0**
+
+- **_9.4.1.0_** New darker blue-to-purple gradient background, matching [professorshroom.com](https://professorshroom.com).
+- **_9.4.1.0_** "Computer Repair Centre" in the title is now light blue, so it stays readable on the new background. Holiday and birthday colours haven't changed.
+
+
+#### Older Updates
+
+<details markdown="1">
+<summary><strong>Version 9.x - The .NET 10 Update</strong></summary>
+
 **Version 9.4.0.0**
 
 - **_9.4.0.0_** **Retry failed** button. If any apps fail, it appears next to Install and tries just those apps again, without redoing everything else. The summary is updated with the new results, and a ticked restart or shutdown goes ahead once nothing is left failed.
@@ -43,12 +54,6 @@ Disables sleep and screen timeout while on AC power during the install, then res
 - **_9.4.0.0_** winget now has 10 minutes to install each app instead of 3. On a slow connection, big apps like LibreOffice could be stopped partway through, and the direct download could then clash with an install that was still running.
 - **_9.4.0.0_** Every MSI installer now runs with /norestart, so none of them can restart the computer partway through. Before, only LibreOffice did.
 - **_9.4.0.0_** NanaZip now installs if the Windows username has an apostrophe in it.
-
-
-#### Older Updates
-
-<details markdown="1">
-<summary><strong>Version 9.x - The .NET 10 Update</strong></summary>
 
 **Version 9.3.0.2 / 9.3.0.1 / 9.3.0.0**
 
