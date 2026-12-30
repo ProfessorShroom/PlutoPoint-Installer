@@ -44,6 +44,15 @@ namespace PlutoPoint_Installer.Tests
         [InlineData("2026-04-06", "Charlie's Birthday")]
         public void EventOnDate(string date, string? expected) =>
             Assert.Equal(expected, Themes.GetEvent(DateTime.Parse(date))?.Name);
+
+        [Theory]
+        [InlineData("2026-11-30", false)]
+        [InlineData("2026-12-01", true)]
+        [InlineData("2026-12-31", true)]
+        [InlineData("2027-01-05", true)]
+        [InlineData("2027-01-06", false)]
+        public void SnowOnDate(string date, bool expected) =>
+            Assert.Equal(expected, Snowfall.IsChristmas(DateTime.Parse(date)));
     }
 
     public class LinkTests

@@ -113,35 +113,7 @@ namespace PlutoPoint_Installer.Views
         protected override void OnOpened(EventArgs e)
         {
             base.OnOpened(e);
-            _themeManager.ApplyThemeAndMessages(
-                (top, bottom, log) =>
-                {
-                    if (Background is LinearGradientBrush gradientBrush && gradientBrush.GradientStops.Count >= 2)
-                    {
-                        gradientBrush.GradientStops[0].Color = top;
-                        gradientBrush.GradientStops[1].Color = bottom;
-                    }
-                    InstallerTextBox.Foreground = new SolidColorBrush(log);
-                },
-                (msg) => AppendLine(msg)
-            );
-            _themeManager.ApplyButtonTheme(
-                (backColor, foreColor) =>
-                {
-                    var backBrush = new SolidColorBrush(backColor);
-                    var foreBrush = new SolidColorBrush(foreColor);
-                    InstallButton.Background = backBrush;
-                    InstallButton.Foreground = foreBrush;
-                    CancelInstallButton.Background = backBrush;
-                    CancelInstallButton.Foreground = foreBrush;
-                    RetryButton.Background = backBrush;
-                    RetryButton.Foreground = foreBrush;
-                    RestartButton.Background = backBrush;
-                    RestartButton.Foreground = foreBrush;
-                    CloseButton.Background = backBrush;
-                    CloseButton.Foreground = foreBrush;
-                }
-            );
+            _themeManager.ShowMessages(AppendLine);
             _themeManager.ApplyTitle(
                 (titleSuffix) =>
                 {
@@ -149,26 +121,7 @@ namespace PlutoPoint_Installer.Views
                     TitleSuffixRun.Text += $" - {titleSuffix}";
                 }
             );
-            _themeManager.ApplyTextColor(
-                (textColor) =>
-                {
-                    TitleTextBlock.Foreground = new SolidColorBrush(textColor);
-                    SoftwareGroup.Foreground = new SolidColorBrush(textColor);
-                    UtilitiesGroup.Foreground = new SolidColorBrush(textColor);
-                }
-            );
-            _themeManager.ApplyTitleAccent(
-                (start, end) =>
-                {
-                    TitleAccentRun.Foreground = new LinearGradientBrush
-                    {
-                        StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-                        EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
-                        GradientStops = { new GradientStop(start, 0), new GradientStop(end, 1) }
-                    };
-                }
-            );
-            _themeManager.UpdateGUIEvent(this, SeasonalOverlayImage);
+            PlutoPoint_Installer.UI.ThemeManager.AddSnow(this, RootPanel);
             ApplyProgressBarColour();
         }
 

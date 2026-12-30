@@ -1,5 +1,16 @@
 # Changelog
 
+## 9.5.0.0
+
+### Added
+- Snow falls behind everything in the window from 1 December to 5 January, and slowly piles up along the bottom.
+
+### Changed
+- The little something for Christmas has moved. Look in the snow.
+
+### Removed
+- Holidays and birthdays no longer change the colours, icon or picture. Their messages, titles and sounds are still there.
+
 ## 9.4.1.0
 
 ### Changed

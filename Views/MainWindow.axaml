@@ -14,7 +14,7 @@
     </LinearGradientBrush>
   </Window.Background>
 
-  <Panel>
+  <Panel x:Name="RootPanel">
 
     <Grid Margin="24" RowDefinitions="Auto,*,Auto,Auto" ColumnDefinitions="256,190,*">
 
@@ -147,19 +147,6 @@
                        FontSize="14"
                        TextWrapping="Wrap" />
           </ScrollViewer>
-          <Image x:Name="SeasonalOverlayImage"
-                 Width="100" Height="100"
-                 Stretch="Uniform"
-                 HorizontalAlignment="Right"
-                 VerticalAlignment="Bottom"
-                 Margin="0,0,12,12"
-                 IsHitTestVisible="False"
-                 IsVisible="False"
-                 RenderTransformOrigin="50%,50%">
-            <Image.RenderTransform>
-              <RotateTransform Angle="0" />
-            </Image.RenderTransform>
-          </Image>
         </Panel>
       </Border>
 
