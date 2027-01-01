@@ -35,16 +35,22 @@ Disables sleep and screen timeout while on AC power during the install, then res
 
 #### Latest Update
 
-**Version 9.4.1.0**
+**Version 9.5.0.0**
 
-- **_9.4.1.0_** New darker blue-to-purple gradient background, matching [professorshroom.com](https://professorshroom.com).
-- **_9.4.1.0_** "Computer Repair Centre" in the title is now light blue, so it stays readable on the new background. Holiday and birthday colours haven't changed.
+- **_9.5.0.0_** Snow falls behind everything in the window from 1 December to 5 January, and slowly piles up along the bottom.
+- **_9.5.0.0_** The little something for Christmas has moved. Look in the snow.
+- **_9.5.0.0_** Holidays and birthdays no longer change the colours, icon or picture. Their messages, titles and sounds are still there.
 
 
 #### Older Updates
 
 <details markdown="1">
 <summary><strong>Version 9.x - The .NET 10 Update</strong></summary>
+
+**Version 9.4.1.0**
+
+- **_9.4.1.0_** New darker blue-to-purple gradient background, matching [professorshroom.com](https://professorshroom.com).
+- **_9.4.1.0_** "Computer Repair Centre" in the title is now light blue, so it stays readable on the new background. Holiday and birthday colours haven't changed.
 
 **Version 9.4.0.0**
 
