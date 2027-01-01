@@ -13,7 +13,7 @@
 
 ## PlutoPoint Installer
 
-**_Copyright © Charlie Howard 2016-2026 All rights reserved_**
+**_Copyright © Charlie Howard 2016-2027 All rights reserved_**
 
 A C#-based GUI installer for Windows 10/11, built on .NET 10 with an Avalonia UI. It also runs on Windows 11 on ARM (x64 build under emulation) and installs native ARM64 versions of apps where they exist.
 

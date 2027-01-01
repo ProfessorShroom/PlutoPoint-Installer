@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
 
-// Copyright © Charlie Howard 2016-2026 All rights reserved
+// Copyright © Charlie Howard 2016-2027 All rights reserved
 
 namespace PlutoPoint_Installer.Services
 {

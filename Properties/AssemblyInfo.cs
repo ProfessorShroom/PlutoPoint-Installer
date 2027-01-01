@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
-// Copyright © Charlie Howard 2016-2026 All rights reserved
+// Copyright © Charlie Howard 2016-2027 All rights reserved
 
 [assembly: AssemblyTitle("Computer Repair Centre Installer")]
 [assembly: AssemblyDescription("C# Automatic Software Installer")]

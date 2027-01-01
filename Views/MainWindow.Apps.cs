@@ -9,7 +9,7 @@ using Microsoft.Win32;
 using PlutoPoint_Installer.Models;
 using PlutoPoint_Installer.Services;
 
-// Copyright © Charlie Howard 2016-2026 All rights reserved
+// Copyright © Charlie Howard 2016-2027 All rights reserved
 
 namespace PlutoPoint_Installer.Views
 {

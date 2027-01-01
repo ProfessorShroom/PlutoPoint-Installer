@@ -5,7 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 
-// Copyright © Charlie Howard 2016-2026 All rights reserved
+// Copyright © Charlie Howard 2016-2027 All rights reserved
 
 namespace PlutoPoint_Installer.UI
 {
